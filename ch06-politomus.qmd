@@ -1,0 +1,334 @@
+# Melampaui Benar dan Salah: Model IRT Politomus {#sec-politomus}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Semua yang ada di bab-bab sebelumnya mengasumsikan soal memiliki dua kemungkinan respons: benar atau salah, ya atau tidak. Tapi sebagian besar instrumen yang digunakan dalam talent science tidak bekerja seperti itu.
+
+Soal kompetensi kepemimpinan mungkin bertanya: "Orang ini berkomunikasi dengan jelas kepada para pemangku kepentingan" dengan pilihan dari 1 (Tidak Pernah) hingga 5 (Selalu). Soal skala keterlibatan mungkin bertanya: "Saya merasa bersemangat dengan pekerjaan saya" pada skala persetujuan 7 poin. Rubrik wawancara perilaku mungkin memberikan 0, 1, 2, atau 3 poin berdasarkan kualitas bukti yang diberikan.
+
+Ini adalah **soal politomus** — soal dengan lebih dari dua kategori respons yang dipesan. Dan mereka memerlukan model IRT tersendiri.
+
+Empat peneliti mengembangkan solusi inti, bekerja sebagian besar secara independen dari tahun 1960-an hingga 1990-an: **Fumiko Samejima** di University of Tennessee, **Georg Rasch** dan penerus intelektual langsungnya **David Andrich** di University of Western Australia, **Gerhard Fischer** di University of Vienna, dan **Eiji Muraki** di Educational Testing Service. Setiap model yang mereka bangun mencerminkan asumsi berbeda tentang apa arti kategori respons.
+
+## Apa Artinya Memilih Kategori 3 {#sec-arti-kategori}
+
+Sebelum matematika, ada pertanyaan konseptual yang menentukan model mana yang kamu butuhkan: *apa artinya ketika seseorang memilih kategori tengah?*
+
+Ada dua jawaban berbeda, dan keduanya mengarah ke model yang berbeda.
+
+**Jawaban 1:** Kategori mewakili ambang kumulatif. Memilih kategori 3 berarti: "Saya berada di atas ambang antara 2 dan 3, tapi tidak di atas ambang antara 3 dan 4." Respons adalah kategori *tertinggi* yang dicapai person. Logika ini secara alami menimbulkan Graded Response Model.
+
+**Jawaban 2:** Kategori mewakili langkah-langkah sekuensial. Mendapatkan skor 3 pada soal constructed response berarti: kamu menyelesaikan langkah 0→1, 1→2, dan 2→3. Setiap langkah adalah pencapaian yang berbeda. Logika ini menimbulkan model Partial Credit dan Rating Scale.
+
+Kedua pandangan dapat dipertahankan. Pilihan yang tepat bergantung pada sifat soal-soal kamu dan apa yang secara substantif diwakili kategori.
+
+## Fumiko Samejima dan Graded Response Model {#sec-grm}
+
+Fumiko Samejima menerbitkan Graded Response Model (GRM) miliknya pada tahun 1969 — tahun yang sama manusia mendarat di bulan — dalam sebuah monograf yang, selama bertahun-tahun, hanya dikenal oleh para spesialis. Model yang ia kembangkan kini menjadi model IRT politomus yang paling banyak digunakan dalam penelitian psikologis.
+
+Samejima's approach: for an item with $K$ categories (scored 0 through $K-1$), define a **boundary response function** for each category boundary. The probability of scoring *at or above category k* follows a standard logistic function:
+
+$$P^*(X_{ij} \geq k \mid \theta_i, a_j, b_{jk}) = \frac{e^{a_j(\theta_i - b_{jk})}}{1 + e^{a_j(\theta_i - b_{jk})}}$$
+
+**Formal:** $P^*$ here is the probability of scoring at or above category $k$, and it follows a 2PL-form logistic function with item discrimination $a_j$ and a category-specific difficulty (threshold) $b_{jk}$.
+
+**Plain:** For a 5-category item, there are four boundaries: 0→1, 1→2, 2→3, and 3→4. Each boundary has its own difficulty threshold $b_{jk}$ — the ability level at which a person has a 50% chance of scoring at or above that category. The item has one discrimination parameter $a_j$ shared across all boundaries.
+
+The probability of scoring in exactly category $k$ is:
+
+$$P(X_{ij} = k) = P^*(X \geq k) - P^*(X \geq k+1)$$
+
+with the convention that $P^*(X \geq 0) = 1$ and $P^*(X \geq K) = 0$.
+
+```{r}
+#| label: fig-grm
+#| fig-cap: "Graded Response Model for a 5-category item. Left: boundary response functions — the probability of scoring at or above each category. Right: category response functions — the probability of scoring in exactly each category."
+#| warning: false
+
+a <- 1.5
+b_thresholds <- c(-1.5, -0.5, 0.5, 1.5)  # 4 thresholds for 5 categories
+theta_range <- seq(-4, 4, by = 0.05)
+
+# Boundary response functions
+boundary_data <- map_dfr(seq_along(b_thresholds), function(k) {
+  tibble(
+    theta = theta_range,
+    boundary = paste0("P(X ≥ ", k, ")"),
+    prob = exp(a * (theta_range - b_thresholds[k])) /
+           (1 + exp(a * (theta_range - b_thresholds[k])))
+  )
+})
+
+p_boundary <- ggplot(boundary_data, aes(x = theta, y = prob, color = boundary)) +
+  geom_line(linewidth = 1.1) +
+  scale_color_brewer(palette = "Blues", direction = -1) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Boundary Response Functions",
+       subtitle = "P(score ≥ k) for k = 1, 2, 3, 4",
+       x = "θ", y = "P(X ≥ k)", color = NULL) +
+  theme_irt() + theme(legend.position = "bottom")
+
+# Category response functions
+cat_probs <- matrix(NA, length(theta_range), 5)
+p_above <- cbind(
+  1,
+  sapply(b_thresholds, function(b) exp(a*(theta_range-b))/(1+exp(a*(theta_range-b)))),
+  0
+)
+for (k in 1:5) {
+  cat_probs[, k] <- p_above[, k] - p_above[, k+1]
+}
+
+category_data <- as_tibble(cat_probs) |>
+  set_names(paste("Category", 0:4)) |>
+  mutate(theta = theta_range) |>
+  pivot_longer(-theta, names_to = "category", values_to = "prob")
+
+p_category <- ggplot(category_data, aes(x = theta, y = prob, color = category)) +
+  geom_line(linewidth = 1.1) +
+  scale_color_brewer(palette = "RdYlBu", direction = -1) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Category Response Functions",
+       subtitle = "P(score = k) for k = 0, 1, 2, 3, 4",
+       x = "θ", y = "P(X = k)", color = NULL) +
+  theme_irt() + theme(legend.position = "bottom")
+
+gridExtra::grid.arrange(p_boundary, p_category, ncol = 2)
+```
+
+The category response functions on the right have the characteristic "hill" shape for middle categories. Each category dominates a different region of the ability axis: category 0 is most likely for very low ability, category 4 for very high ability, and the middle categories each have their "home range" in between.
+
+### Kapan Menggunakan GRM
+
+GRM adalah pilihan alami ketika:
+- Kategori respons mewakili penilaian berurutan (Tidak Pernah / Jarang / Kadang-kadang / Sering / Selalu)
+- Soal-soal masuk akal berbeda dalam seberapa curam mereka mendiskriminasi (diskriminasi $a$ bervariasi per soal)
+- Kategori mewakili ambang kumulatif daripada pencapaian sekuensial
+
+Untuk sebagian besar skala kepribadian dan sikap dalam talent science, GRM adalah model politomus yang tepat.
+
+## Warisan Georg Rasch: Rating Scale dan Partial Credit Model {#sec-rasch-politomus}
+
+Georg Rasch memperluas model binernya ke respons berurutan, dan David Andrich memformalkan perluasan ini menjadi **Rating Scale Model (RSM)** pada tahun 1978. Kemudian, Gerhard Fischer dan Ivo Molenaar, dan secara terpisah Geoff Masters, mengembangkan **Partial Credit Model (PCM)**.
+
+Keduanya adalah model keluarga Rasch. Keduanya mewarisi sifat objektivitas spesifik. Perbedaan mereka terletak pada satu asumsi.
+
+### Rating Scale Model (RSM) — Andrich {#sec-rsm}
+
+RSM mengasumsikan bahwa kategori respons memiliki makna psikologis yang sama di semua soal. Jika kamu menggunakan skala persetujuan 5 poin ("Sangat Tidak Setuju" hingga "Sangat Setuju"), RSM mengatakan: jarak psikologis antara "Netral" dan "Setuju" sama untuk setiap soal. The category thresholds are uniform.
+
+The model can be written as:
+
+$$P(X_{ij} = k \mid \theta_i, b_j, \tau_k) \propto \exp\left[k(\theta_i - b_j) - \sum_{h=0}^{k} \tau_h\right]$$
+
+**Formal:** The probability of response in category $k$ is proportional to an exponential function of the category score $k$ times the ability-difficulty gap, minus the cumulative sum of step thresholds $\tau_h$.
+
+**Plain:** Each item has its own overall difficulty $b_j$ (which shifts the whole response distribution left or right), but all items share the same set of step thresholds $\tau_k$ — the same category structure. Items with higher $b_j$ require more ability to endorse higher categories.
+
+RSM parsimonis: $J$ kesulitan soal ditambah $K-1$ ambang bersama. Untuk skala 15 soal, 5 kategori: 15 + 4 = 19 parameter. Bandingkan ini dengan GRM, yang memerlukan $15 \times 1$ diskriminasi + $15 \times 4$ ambang = 75 parameter.
+
+### Partial Credit Model (PCM) — Masters {#sec-pcm}
+
+PCM melonggarkan asumsi RSM tentang ambang bersama. Setiap soal memiliki set ambang langkahnya sendiri:
+
+$$P(X_{ij} = k \mid \theta_i, \delta_{j1}, ..., \delta_{j,K-1}) \propto \exp\left[\sum_{h=0}^{k} (\theta_i - \delta_{jh})\right]$$
+
+**Plain:** Each transition between categories — from 0 to 1, from 1 to 2, and so on — has its own difficulty $\delta_{jh}$. Getting a score of 3 on item A might require different ability than getting a score of 3 on item B.
+
+PCM tepat ketika soal-soal mewakili penguasaan parsial nyata dari sub-kemampuan yang berbeda — rubrik di mana setiap poin tambahan memerlukan tingkat kinerja yang berbeda secara kualitatif, bukan hanya "lebih banyak" dari hal yang sama.
+
+```{r}
+#| label: fig-pcm-vs-rsm
+#| fig-cap: "RSM vs PCM: identical category response functions for RSM items (top row), item-specific threshold patterns for PCM (bottom row). The PCM is more flexible; the RSM is more parsimonious."
+#| warning: false
+#| fig-height: 7
+
+# RSM: shared thresholds tau = c(0, -0.5, 0, 0.5) relative to item b
+tau_shared <- c(0, -0.5, 0.0, 0.5)  # Step parameters
+b_rsm <- c(-1.0, 0.0, 1.0)  # Item difficulties
+
+# PCM: item-specific thresholds
+delta_pcm <- list(
+  c(-1.5, -0.8, 0.2, 0.9),   # Item 1
+  c(-0.5, 0.0, 0.5, 1.0),    # Item 2
+  c(-0.3, 0.5, 1.5, 2.0)     # Item 3
+)
+
+compute_pcm_probs <- function(theta_range, deltas) {
+  K <- length(deltas) + 1
+  log_numer <- matrix(0, length(theta_range), K)
+  for (k in 1:(K-1)) {
+    log_numer[, k+1] <- log_numer[, k] + (theta_range - deltas[k])
+  }
+  numer <- exp(log_numer)
+  denom <- rowSums(numer)
+  numer / denom
+}
+
+# Plot RSM item 2 (b=0) and PCM item 2
+rsm_probs <- compute_pcm_probs(theta_range, b_rsm[2] + tau_shared)
+pcm_probs <- compute_pcm_probs(theta_range, delta_pcm[[2]])
+
+make_cat_data <- function(probs, label) {
+  as_tibble(probs) |>
+    set_names(paste("Cat", 0:(ncol(probs)-1))) |>
+    mutate(theta = theta_range, item = label) |>
+    pivot_longer(-c(theta, item), names_to = "category", values_to = "prob")
+}
+
+plot_data <- bind_rows(
+  make_cat_data(rsm_probs, "RSM Item (shared thresholds)"),
+  make_cat_data(pcm_probs, "PCM Item (item-specific thresholds)")
+)
+
+ggplot(plot_data, aes(x = theta, y = prob, color = category)) +
+  geom_line(linewidth = 1.1) +
+  scale_color_brewer(palette = "RdYlBu", direction = -1) +
+  scale_y_continuous(labels = scales::percent) +
+  facet_wrap(~item, ncol = 1) +
+  labs(
+    title = "Rating Scale Model vs Partial Credit Model",
+    subtitle = "Both have 5 categories. RSM constrains thresholds to be identical across items.",
+    x = "θ", y = "P(X = k)", color = NULL
+  ) +
+  theme_irt() +
+  theme(legend.position = "bottom")
+```
+
+## Generalized Partial Credit Model (GPCM) — Muraki {#sec-gpcm}
+
+Paper Eiji Muraki tahun 1992 memperluas PCM dengan menambahkan diskriminasi soal — langkah yang sama yang dilakukan Lord dalam beralih dari 1PL ke 2PL. The GPCM allows both item-specific step thresholds and item-specific discrimination:
+
+$$P(X_{ij} = k) \propto \exp\left[a_j \sum_{h=0}^{k} (\theta_i - \delta_{jh})\right]$$
+
+**Plain:** Same as PCM, but the ability-threshold gap is amplified by the item's own discrimination parameter $a_j$. Items that are better at separating levels of performance get more weight.
+
+The GPCM is to the PCM as the 2PL is to the 1PL: more flexible, requires more data, loses specific objectivity.
+
+## Tidak Ada Lantai Tebakan dalam Model Politomus {#sec-politomus-tanpa-tebakan}
+
+Pertanyaan alami: apakah model politomus memiliki analog 3PL — parameter tebakan?
+
+Jawaban singkatnya tidak, dan alasannya substantif. Parameter tebakan dalam 3PL ada karena pada soal pilihan ganda biner, seseorang dengan pengetahuan hampir nol bisa secara acak memilih opsi yang benar. Lantainya probabilistik: $1/K$ opsi dipilih secara acak.
+
+Pada skala penilaian berurutan, tidak ada mekanisme yang serupa. Seseorang yang tidak tahu apa-apa tentang perilaku kepemimpinan mereka sendiri tidak bisa "menebak secara acak" untuk mencapai kategori tertinggi. They might give a random or dishonest response — but that's a measurement validity issue, not a probabilistic guessing mechanism.
+
+Ancaman terhadap kualitas data dalam asesmen kepribadian dan kompetensi politomus berbeda: faking good (menggelembungkan respons), acquiescence (setuju terlepas dari konten), dan respons sembrono (endorsement acak). Ini ditangani melalui:
+
+- Statistik person-fit (Lz*, infit, outfit)
+- Analisis pola respons
+- Desain tes (format forced-choice, skala validitas)
+
+Mereka dideteksi, bukan dimodelkan ke dalam fungsi respons dengan parameter tambahan.
+
+## Model Politomus Mana dan Kapan? {#sec-pilihan-politomus}
+
+```{r}
+#| label: tbl-polytomous-choice
+#| tbl-cap: "Decision guide for polytomous IRT model selection. In practice, the GRM and PCM cover the vast majority of talent science applications."
+
+tibble(
+  Model = c("RSM", "PCM", "GPCM", "GRM"),
+  `Discrimination` = c("Fixed (equal)", "Fixed (equal)", 
+                        "Varies by item", "Varies by item"),
+  `Category thresholds` = c("Shared across items", "Item-specific",
+                              "Item-specific", "Cumulative boundaries"),
+  `Rasch family?` = c("Yes", "Yes", "No", "No"),
+  `Best for` = c(
+    "Uniform Likert scales\n(all items same scale)",
+    "Rubrics, partial mastery\n(items differ in category meaning)",
+    "Performance rubrics with\nvarying item quality",
+    "Personality/attitude scales\nwhere items differ in precision"
+  ),
+  `R function` = c("eRm::RSM()", "eRm::PCM()", "mirt(..., 'gpcm')",
+                    "mirt(..., 'graded')")
+) |>
+  knitr::kable()
+```
+
+## Memasang Model Politomus di R {#sec-politomus-r}
+
+```{r}
+#| label: polytomous-demo
+#| warning: false
+#| message: false
+
+library(mirt)
+
+# Using the Science dataset (polytomous items scored 1-4)
+data(Science)
+head(Science, 3)
+
+# Fit a GRM
+model_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+
+# Fit a GPCM
+model_gpcm <- mirt(Science, 1, itemtype = "gpcm", verbose = FALSE)
+
+# Compare model fit
+anova(model_grm, model_gpcm)
+```
+
+```{r}
+#| label: fig-grm-science
+#| fig-cap: "Category probability curves for one item from the Science dataset under the GRM. The item has 4 ordered categories."
+#| warning: false
+
+# Plot category curves for first item
+plot(model_grm, type = "trace", which.items = 1,
+     main = "GRM: Item 1 (Science dataset)")
+```
+
+```{r}
+#| label: polytomous-pcm-erm
+#| warning: false
+#| message: false
+#| eval: false
+
+library(eRm)
+
+# PCM using eRm (Rasch family, CML estimation)
+# Requires polytomous data scored 0, 1, 2, ...
+model_pcm <- PCM(Science - 1)  # eRm expects 0-based scoring
+summary(model_pcm)
+
+# Person estimates
+person_params <- person.parameter(model_pcm)
+plot(person_params)
+```
+
+## Ringkasan {#sec-ringkasan-bab6}
+
+Polytomous IRT models extend the binary IRT framework to ordered response categories. The four key models divide along two dimensions: whether discrimination is fixed (Rasch family: RSM, PCM) or varies by item (2PL family: GPCM, GRM), and whether category thresholds are shared across items (RSM) or item-specific (PCM, GPCM, GRM).
+
+Untuk pekerjaan talent science:
+
+**GRM** (Samejima) adalah pilihan default untuk skala kepribadian dan sikap tipe Likert di mana soal-soal masuk akal berbeda dalam diskriminasi.
+
+**PCM** (Masters/Fischer) tepat ketika soal-soal mewakili penguasaan parsial nyata dari sub-kemampuan kompetensi yang berbeda, dan kamu ingin mempertahankan objektivitas spesifik Rasch.
+
+**RSM** (Andrich) tepat ketika skala penilaian seragam digunakan di semua soal dan struktur kategori dapat secara masuk akal diasumsikan identik.
+
+No polytomous model has a guessing parameter. Careless responding and faking are measurement validity threats addressed through design and fit analysis, not through adding parameters.
+
+## Latihan {.unnumbered}
+
+1. Fit both a GRM and a PCM to the `Science` dataset. Compare the item discrimination estimates from the GRM. Which item has the lowest discrimination? What does this suggest about its measurement quality?
+
+2. Under the RSM, all items share the same threshold structure. What would it mean substantively if an item's thresholds differed substantially from the shared thresholds? How would you diagnose this?
+
+3. Using the GRM output from `{mirt}`, extract person ability estimates and compute the correlation with raw sum scores. Is the correlation what you would expect?
+
+```{r}
+#| eval: false
+
+# Person scores from GRM
+scores_grm <- fscores(model_grm, method = "EAP")
+raw_scores <- rowSums(Science)
+
+cor(scores_grm, raw_scores)
+# What pattern do you see? Is it monotone? Linear?
+```

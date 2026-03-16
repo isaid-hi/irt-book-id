@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>4&nbsp; Membaca Parameter – Mengukur yang Tak Kasat Mata: Pengantar Praktis IRT dan Model Rasch</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch05-estimasi.html" rel="next">
+<link href="./ch03-model-irt.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-70a47bd5681a7291082a5b9f83d58762.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+</head>
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch04-parameter.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Membaca Parameter</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Mengukur yang Tak Kasat Mata: Pengantar Praktis IRT dan Model Rasch</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kata Pengantar</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-masalah-pengukuran.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Masalah yang Tak Dibicarakan</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-rasch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Georg Rasch dan Gagasan Objektivitas Spesifik</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03-model-irt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Frederic Lord dan Model yang Mengikuti Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04-parameter.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Membaca Parameter</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-estimasi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Bekerja Mundur: Bagaimana Parameter Ditemukan</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06-politomus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Melampaui Benar dan Salah: Model IRT Politomus</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07-praktik-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Menyatukan Semuanya: Analisis IRT Lengkap di R</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referensi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referensi</span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Daftar Isi</h2>
+   
+  <ul>
+<li><a href="#sec-kesulitan" id="toc-sec-kesulitan" class="nav-link active" data-scroll-target="#sec-kesulitan"><span class="header-section-number">4.1</span> Kesulitan: Di Mana Soal Berada</a></li>
+  <li>
+<a href="#sec-diskriminasi-mendalam" id="toc-sec-diskriminasi-mendalam" class="nav-link" data-scroll-target="#sec-diskriminasi-mendalam"><span class="header-section-number">4.2</span> Diskriminasi: Seberapa Presisi Soal Menyortir Orang?</a>
+  <ul class="collapse">
+<li><a href="#analogi-kamera" id="toc-analogi-kamera" class="nav-link" data-scroll-target="#analogi-kamera"><span class="header-section-number">4.2.1</span> Analogi Kamera</a></li>
+  <li><a href="#apa-yang-terjadi-jika-kamu-mengabaikan-diskriminasi" id="toc-apa-yang-terjadi-jika-kamu-mengabaikan-diskriminasi" class="nav-link" data-scroll-target="#apa-yang-terjadi-jika-kamu-mengabaikan-diskriminasi"><span class="header-section-number">4.2.2</span> Apa yang Terjadi Jika Kamu Mengabaikan Diskriminasi</a></li>
+  <li><a href="#menginterpretasikan-nilai-diskriminasi" id="toc-menginterpretasikan-nilai-diskriminasi" class="nav-link" data-scroll-target="#menginterpretasikan-nilai-diskriminasi"><span class="header-section-number">4.2.3</span> Menginterpretasikan Nilai Diskriminasi</a></li>
+  </ul>
+</li>
+  <li><a href="#sec-tebakan" id="toc-sec-tebakan" class="nav-link" data-scroll-target="#sec-tebakan"><span class="header-section-number">4.3</span> Parameter Tebakan: Lantai yang Punya Konsekuensi</a></li>
+  <li><a href="#sec-membaca-bersama" id="toc-sec-membaca-bersama" class="nav-link" data-scroll-target="#sec-membaca-bersama"><span class="header-section-number">4.4</span> Membaca Beberapa Parameter Bersama-sama</a></li>
+  <li><a href="#sec-fit" id="toc-sec-fit" class="nav-link" data-scroll-target="#sec-fit"><span class="header-section-number">4.5</span> Fungsi Informasi Tes</a></li>
+  <li><a href="#sec-ringkasan-bab4" id="toc-sec-ringkasan-bab4" class="nav-link" data-scroll-target="#sec-ringkasan-bab4"><span class="header-section-number">4.6</span> Ringkasan</a></li>
+  <li><a href="#latihan" id="toc-latihan" class="nav-link" data-scroll-target="#latihan">Latihan</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title"><span id="sec-parameter" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Membaca Parameter</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>The equations in the previous two chapters introduced the parameters. This chapter examines what they mean in detail — not just formally, but as practical tools for understanding your test. We also address the consequences of ignoring them.</p>
+<section id="sec-kesulitan" class="level2" data-number="4.1"><h2 data-number="4.1" class="anchored" data-anchor-id="sec-kesulitan">
+<span class="header-section-number">4.1</span> Kesulitan: Di Mana Soal Berada</h2>
+<p>Parameter kesulitan <span class="math inline">\(b\)</span> is the most intuitive of the IRT parameters. It answers the question: at what ability level does this item become easy?</p>
+<p>Lebih tepatnya, <span class="math inline">\(b\)</span> adalah level kemampuan di mana probabilitas respons benar sama dengan 0,5. Ia adalah lokasi pada skala kemampuan. Nilai <span class="math inline">\(b\)</span> negatif berarti soal mudah — kebanyakan orang dalam populasi kemampuan yang terdistribusi normal akan menjawab dengan benar. Nilai <span class="math inline">\(b\)</span> positif berarti soal sulit.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tibble</span><span class="op">(</span></span>
+<span>  `b value` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"&lt; -2.0"</span>, <span class="st">"-2.0 to -1.0"</span>, <span class="st">"-1.0 to 0.0"</span>, </span>
+<span>                 <span class="st">"0.0 to 1.0"</span>, <span class="st">"1.0 to 2.0"</span>, <span class="st">"&gt; 2.0"</span><span class="op">)</span>,</span>
+<span>  `Difficulty label` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Trivially easy"</span>, <span class="st">"Easy"</span>, <span class="st">"Below moderate"</span>, </span>
+<span>                          <span class="st">"Moderate"</span>, <span class="st">"Hard"</span>, <span class="st">"Very hard"</span><span class="op">)</span>,</span>
+<span>  `% correct (approx)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"&gt; 98%"</span>, <span class="st">"84–98%"</span>, <span class="st">"50–84%"</span>, </span>
+<span>                             <span class="st">"16–50%"</span>, <span class="st">"2–16%"</span>, <span class="st">"&lt; 2%"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-difficulty-interpretation" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-difficulty-interpretation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.1: Interpretasi kasar nilai kesulitan untuk populasi dengan θ ~ N(0, 1). Ini bukan aturan mutlak — bergantung pada populasi kamu.
+</figcaption><div aria-describedby="tbl-difficulty-interpretation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">b value</th>
+<th style="text-align: left;">Difficulty label</th>
+<th style="text-align: left;">% correct (approx)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">&lt; -2.0</td>
+<td style="text-align: left;">Trivially easy</td>
+<td style="text-align: left;">&gt; 98%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">-2.0 to -1.0</td>
+<td style="text-align: left;">Easy</td>
+<td style="text-align: left;">84–98%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">-1.0 to 0.0</td>
+<td style="text-align: left;">Below moderate</td>
+<td style="text-align: left;">50–84%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.0 to 1.0</td>
+<td style="text-align: left;">Moderate</td>
+<td style="text-align: left;">16–50%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1.0 to 2.0</td>
+<td style="text-align: left;">Hard</td>
+<td style="text-align: left;">2–16%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">&gt; 2.0</td>
+<td style="text-align: left;">Very hard</td>
+<td style="text-align: left;">&lt; 2%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Beberapa hal tentang kesulitan yang sering disalahpahami praktisi:</p>
+<p><strong>Kesulitan berada pada skala kemampuan, bukan probabilitas.</strong> <span class="math inline">\(b = 1,5\)</span> bukan berarti 1,5% yang menjawab benar. Artinya seseorang dengan <span class="math inline">\(\theta = 1,5\)</span> memiliki 50% peluang. Persen benar aktual dalam sampel manapun bergantung pada distribusi kemampuan dalam sampel tersebut.</p>
+<p><strong>Kesulitan dalam CTT (p-value) dan dalam IRT (<span class="math inline">\(b\)</span>) mengukur konsep yang sama tapi bukan angka yang sama.</strong> P-value CTT bergantung pada sampel kamu. Parameter <span class="math inline">\(b\)</span> IRT invarian di berbagai sampel (jika model cocok). Soal sulit mungkin punya <span class="math inline">\(p = 0,25\)</span> dalam sampel biasa dan <span class="math inline">\(p = 0,75\)</span> dalam sampel berkemampuan tinggi — tapi nilai <span class="math inline">\(b\)</span>-nya tetap sama.</p>
+<p><strong>Skala membutuhkan titik referensi.</strong> Skala kemampuan IRT tidak memiliki titik asal alami. Berdasarkan konvensi, rata-rata kemampuan dalam sampel kalibrasi ditetapkan ke 0. Ini berarti nilai <span class="math inline">\(b\)</span> selalu relatif terhadap kelompok referensi tersebut.</p>
+</section><section id="sec-diskriminasi-mendalam" class="level2" data-number="4.2"><h2 data-number="4.2" class="anchored" data-anchor-id="sec-diskriminasi-mendalam">
+<span class="header-section-number">4.2</span> Diskriminasi: Seberapa Presisi Soal Menyortir Orang?</h2>
+<p>Parameter diskriminasi <span class="math inline">\(a\)</span> adalah tempat di mana intuisi banyak praktisi mulai goyah. Ini memerlukan cara berpikir yang berbeda.</p>
+<section id="analogi-kamera" class="level3" data-number="4.2.1"><h3 data-number="4.2.1" class="anchored" data-anchor-id="analogi-kamera">
+<span class="header-section-number">4.2.1</span> Analogi Kamera</h3>
+<p>Bayangkan kamu memasang kamera kecepatan di jalan tol. Kamu ingin mengidentifikasi mobil yang mengemudi di atas 100 km/jam.</p>
+<p>Kamera diskriminasi tinggi (<span class="math inline">\(a = 2,0\)</span>): hampir sempurna menangkap semua orang di atas 100 km/jam dan melewatkan hampir semua orang di bawahnya. Batas antara “tertangkap” dan “tidak tertangkap” tajam.</p>
+<p>Kamera diskriminasi rendah (<span class="math inline">\(a = 0,3\)</span>): menangkap beberapa mobil di atas 100 km/jam, tapi melewatkan banyak. Ia juga sesekali menandai mobil di bawah 100 km/jam. Batasnya kabur.</p>
+<p>Kedua kamera diarahkan pada ambang yang sama (<span class="math inline">\(b = 100\)</span> km/jam). Tapi presisinya sama sekali berbeda.</p>
+<p>Kesulitan soal adalah di mana kamu mengarahkan kamera. Diskriminasi soal adalah seberapa andal kamera itu pada bidikan tersebut.</p>
+</section><section id="apa-yang-terjadi-jika-kamu-mengabaikan-diskriminasi" class="level3" data-number="4.2.2"><h3 data-number="4.2.2" class="anchored" data-anchor-id="apa-yang-terjadi-jika-kamu-mengabaikan-diskriminasi">
+<span class="header-section-number">4.2.2</span> Apa yang Terjadi Jika Kamu Mengabaikan Diskriminasi</h3>
+<p>Pertimbangkan situasi berikut, yang terus-menerus terjadi dalam asesmen terapan.</p>
+<p>Kamu mengembangkan asesmen kompetensi 20 soal. Kamu menjalankan CTT: menghitung alpha, memeriksa korelasi soal-total, memverifikasi struktur faktor. Alpha = 0,82. Kamu merasa percaya diri.</p>
+<p>Kamu kemudian menggunakan asesmen ini untuk merangking 200 kandidat.</p>
+<p>Tanpa sepengetahuanmu — karena kamu tidak pernah memeriksa — tiga soal memiliki diskriminasi sekitar <span class="math inline">\(a = 0,15\)</span>. Mereka hampir datar. Mereka hampir tidak menyortir siapapun. Tiga soal lain memiliki <span class="math inline">\(a = 2,2\)</span>. Mereka melakukan sebagian besar pekerjaan pengukuran.</p>
+<p>Skor total memperlakukan semua 20 soal secara setara. Ini secara efektif adalah rata-rata tertimbang di mana bobotnya salah: soal yang hampir tidak berguna mendapat bobot yang sama dengan soal yang sangat informatif.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
+<span></span>
+<span><span class="co"># True abilities</span></span>
+<span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Test A: 17 moderate items + 3 very low discrimination</span></span>
+<span><span class="va">a_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">17</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">0.15</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Test B: 20 moderate items</span></span>
+<span><span class="va">a_B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">20</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Simulate responses and compute scores</span></span>
+<span><span class="va">simulate_score</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">theta</span>, <span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta</span> <span class="op">-</span> <span class="va">b</span><span class="op">[</span><span class="va">j</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta</span> <span class="op">-</span> <span class="va">b</span><span class="op">[</span><span class="va">j</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">p</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">score_A</span> <span class="op">&lt;-</span> <span class="fu">simulate_score</span><span class="op">(</span><span class="va">theta</span>, <span class="va">a_A</span>, <span class="va">b_all</span><span class="op">)</span></span>
+<span><span class="va">score_B</span> <span class="op">&lt;-</span> <span class="fu">simulate_score</span><span class="op">(</span><span class="va">theta</span>, <span class="va">a_B</span>, <span class="va">b_all</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">tibble</span><span class="op">(</span><span class="va">theta</span>, <span class="va">score_A</span>, <span class="va">score_B</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">score_A</span>, y <span class="op">=</span> <span class="va">score_B</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.4</span>, color <span class="op">=</span> <span class="st">"#4472C4"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_smooth</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, se <span class="op">=</span> <span class="cn">FALSE</span>, color <span class="op">=</span> <span class="st">"#E15759"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Does discrimination matter for ranking?"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"r = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">score_A</span>, <span class="va">score_B</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                      <span class="st">". The same person, ranked differently by two tests."</span><span class="op">)</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"Score: Test A (includes low-discrimination items)"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Score: Test B (all moderate discrimination)"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_irt</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-discrimination-damage" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-discrimination-damage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ch04-parameter_files/figure-html/fig-discrimination-damage-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-discrimination-damage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: Dua tes dengan 20 soal yang sama tapi diskriminasi berbeda. Tes A mencakup 3 soal diskriminasi rendah (a = 0,15). Tes B menggantinya dengan soal diskriminasi sedang (a = 0,8). Urutan peringkat person berbeda secara substansial.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>The correlation between the two rankings is real but imperfect. Some candidates would be placed in a meaningfully different rank percentile depending on which version of the assessment they happened to take. In a high-stakes hiring decision, this is not a small problem.</p>
+</section><section id="menginterpretasikan-nilai-diskriminasi" class="level3" data-number="4.2.3"><h3 data-number="4.2.3" class="anchored" data-anchor-id="menginterpretasikan-nilai-diskriminasi">
+<span class="header-section-number">4.2.3</span> Menginterpretasikan Nilai Diskriminasi</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tibble</span><span class="op">(</span></span>
+<span>  `a value` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"&lt; 0.35"</span>, <span class="st">"0.35 to 0.65"</span>, <span class="st">"0.65 to 1.35"</span>, </span>
+<span>                 <span class="st">"1.35 to 1.70"</span>, <span class="st">"&gt; 1.70"</span><span class="op">)</span>,</span>
+<span>  `Interpretation` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Sangat rendah — soal hampir tidak membedakan level kemampuan"</span>,</span>
+<span>                        <span class="st">"Rendah — soal memiliki presisi pengukuran terbatas"</span>,</span>
+<span>                        <span class="st">"Sedang — dapat diterima untuk sebagian besar tujuan"</span>,</span>
+<span>                        <span class="st">"Tinggi — soal adalah diskriminator yang kuat"</span>,</span>
+<span>                        <span class="st">"Sangat tinggi — langka; mungkin menunjukkan tumpang tindih soal dengan soal lain"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-discrimination-interpretation" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-discrimination-interpretation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.2: Panduan interpretasi kasar untuk parameter diskriminasi a. Ini sering dikutip dalam literatur IRT tapi tidak boleh diperlakukan sebagai batas mutlak.
+</figcaption><div aria-describedby="tbl-discrimination-interpretation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 86%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">a value</th>
+<th style="text-align: left;">Interpretation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">&lt; 0.35</td>
+<td style="text-align: left;">Sangat rendah — soal hampir tidak membedakan level kemampuan</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">0.35 to 0.65</td>
+<td style="text-align: left;">Rendah — soal memiliki presisi pengukuran terbatas</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0.65 to 1.35</td>
+<td style="text-align: left;">Sedang — dapat diterima untuk sebagian besar tujuan</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1.35 to 1.70</td>
+<td style="text-align: left;">Tinggi — soal adalah diskriminator yang kuat</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">&gt; 1.70</td>
+<td style="text-align: left;">Sangat tinggi — langka; mungkin menunjukkan tumpang tindih soal dengan soal lain</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Diskriminasi sangat tinggi (<span class="math inline">\(a &gt; 2.0\)</span>) bisa menjadi tanda peringatan sekaligus tanda baik. Ini mungkin menunjukkan bahwa soal sangat sempit sehingga hanya mengukur sub-kemampuan yang sangat spesifik — atau bahwa ia berkorelasi tinggi dengan soal lain (kemungkinan dependensi lokal). Selalu periksa fit bersama diskriminasi.</p>
+</div>
+</div>
+</section></section><section id="sec-tebakan" class="level2" data-number="4.3"><h2 data-number="4.3" class="anchored" data-anchor-id="sec-tebakan">
+<span class="header-section-number">4.3</span> Parameter Tebakan: Lantai yang Punya Konsekuensi</h2>
+<p>The pseudo-guessing parameter <span class="math inline">\(c\)</span> appears only in the 3PL. Its meaning is straightforward: it is the probability of a correct response at very low ability. The ICC never drops below <span class="math inline">\(c\)</span>.</p>
+<p>In practice, <span class="math inline">\(c\)</span> values are typically constrained to be less than 1/(number of options) — for a four-option MCQ, <span class="math inline">\(c &lt; 0.25\)</span> is typical. Values much above 0.25 on a four-option item suggest the item has a very attractive incorrect distractor being avoided, or that the item is poorly constructed.</p>
+<p>For talent science applications — personality scales, behavioral ratings, situational judgment tests — the guessing parameter is rarely relevant. There is no probabilistic guessing mechanism on a Likert scale. A respondent who doesn’t know what they believe about “I enjoy working with others” is not randomly selecting from options with equal probability. They may fake good, acquiesce, or respond carelessly — but these are different problems requiring different solutions.</p>
+</section><section id="sec-membaca-bersama" class="level2" data-number="4.4"><h2 data-number="4.4" class="anchored" data-anchor-id="sec-membaca-bersama">
+<span class="header-section-number">4.4</span> Membaca Beberapa Parameter Bersama-sama</h2>
+<p>Understanding how <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>, and <span class="math inline">\(c\)</span> interact gives you a complete picture of what each item is doing.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">items_gallery</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>a<span class="op">=</span><span class="fl">1.0</span>, b<span class="op">=</span><span class="op">-</span><span class="fl">1.5</span>, c<span class="op">=</span><span class="fl">0.0</span>, label<span class="op">=</span><span class="st">"Easy, moderate disc.\n(a=1.0, b=-1.5, c=0)"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>a<span class="op">=</span><span class="fl">0.3</span>, b<span class="op">=</span><span class="fl">0.0</span>, c<span class="op">=</span><span class="fl">0.0</span>, label<span class="op">=</span><span class="st">"Moderate, low disc.\n(a=0.3, b=0, c=0)"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>a<span class="op">=</span><span class="fl">2.0</span>, b<span class="op">=</span><span class="fl">0.5</span>, c<span class="op">=</span><span class="fl">0.0</span>, label<span class="op">=</span><span class="st">"Hard, high disc.\n(a=2.0, b=0.5, c=0)"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>a<span class="op">=</span><span class="fl">1.2</span>, b<span class="op">=</span><span class="fl">0.0</span>, c<span class="op">=</span><span class="fl">0.25</span>, label<span class="op">=</span><span class="st">"Moderate with guessing\n(a=1.2, b=0, c=0.25)"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">gallery_data</span> <span class="op">&lt;-</span> <span class="fu">map_dfr</span><span class="op">(</span><span class="va">items_gallery</span>, <span class="kw">function</span><span class="op">(</span><span class="va">item</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">tibble</span><span class="op">(</span></span>
+<span>    theta <span class="op">=</span> <span class="va">theta_range</span>,</span>
+<span>    prob <span class="op">=</span> <span class="va">item</span><span class="op">$</span><span class="va">c</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">item</span><span class="op">$</span><span class="va">c</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">item</span><span class="op">$</span><span class="va">a</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_range</span> <span class="op">-</span> <span class="va">item</span><span class="op">$</span><span class="va">b</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
+<span>              <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">item</span><span class="op">$</span><span class="va">a</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_range</span> <span class="op">-</span> <span class="va">item</span><span class="op">$</span><span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="va">item</span><span class="op">$</span><span class="va">label</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">gallery_data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">theta</span>, y <span class="op">=</span> <span class="va">prob</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>color <span class="op">=</span> <span class="st">"#4472C4"</span>, linewidth <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0.5</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"grey60"</span>, linewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">label</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Reading the ICC: Four item profiles"</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"θ"</span>, y <span class="op">=</span> <span class="st">"P(correct)"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_irt</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-parameter-gallery" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-parameter-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ch04-parameter_files/figure-html/fig-parameter-gallery-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parameter-gallery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: Galeri soal dengan kombinasi parameter berbeda. Membaca ICC memberi tahu kamu persis peran apa yang dimainkan setiap soal dalam tes.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Each ICC tells a story: - <strong>Top left:</strong> an easy item — crosses 50% at <span class="math inline">\(\theta = -1.5\)</span>. Useful for measuring below-average ability. - <strong>Top right:</strong> a flat item — barely rises across the ability range. Adds noise, not signal. - <strong>Bottom left:</strong> a hard, precise item — sharp S-curve at <span class="math inline">\(\theta = 0.5\)</span>. Discriminates well between above and below average. - <strong>Bottom right:</strong> same difficulty but with a guessing floor. The probability never drops below 25%.</p>
+</section><section id="sec-fit" class="level2" data-number="4.5"><h2 data-number="4.5" class="anchored" data-anchor-id="sec-fit">
+<span class="header-section-number">4.5</span> Fungsi Informasi Tes</h2>
+<p>When you sum item information functions across all items, you get the <strong>Test Information Function (TIF)</strong> — a profile of where your test is most precise.</p>
+<p><span class="math display">\[I_{test}(\theta) = \sum_{j=1}^{J} I_j(\theta)\]</span></p>
+<p>The TIF has a direct relationship to measurement precision: the standard error of ability estimation at any theta is:</p>
+<p><span class="math display">\[SE(\hat{\theta}) = \frac{1}{\sqrt{I_{test}(\theta)}}\]</span></p>
+<p><strong>Plain:</strong> More information = smaller standard error = more precise measurement. A test with very high information at <span class="math inline">\(\theta = 0\)</span> is extremely precise for average-ability people but imprecise at the extremes.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># 10 items with varying parameters</span></span>
+<span><span class="va">item_params</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span></span>
+<span>  a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.2</span>, <span class="fl">1.5</span>, <span class="fl">1.0</span>, <span class="fl">1.8</span>, <span class="fl">0.9</span>, <span class="fl">1.3</span>, <span class="fl">1.6</span>, <span class="fl">1.1</span>, <span class="fl">0.7</span><span class="op">)</span>,</span>
+<span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>  c <span class="op">=</span> <span class="fl">0</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">theta_fine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Item information for each item at each theta</span></span>
+<span><span class="va">item_info</span> <span class="op">&lt;-</span> <span class="fu">map_dfr</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">item_params</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="va">item_params</span><span class="op">$</span><span class="va">a</span><span class="op">[</span><span class="va">j</span><span class="op">]</span>; <span class="va">b_j</span> <span class="op">&lt;-</span> <span class="va">item_params</span><span class="op">$</span><span class="va">b</span><span class="op">[</span><span class="va">j</span><span class="op">]</span>; <span class="va">c_j</span> <span class="op">&lt;-</span> <span class="va">item_params</span><span class="op">$</span><span class="va">c</span><span class="op">[</span><span class="va">j</span><span class="op">]</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">c_j</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">c_j</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_fine</span> <span class="op">-</span> <span class="va">b_j</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_fine</span> <span class="op">-</span> <span class="va">b_j</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">tibble</span><span class="op">(</span></span>
+<span>    theta <span class="op">=</span> <span class="va">theta_fine</span>,</span>
+<span>    item <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"Item "</span>, <span class="va">j</span><span class="op">)</span>,</span>
+<span>    info <span class="op">=</span> <span class="va">a</span><span class="op">^</span><span class="fl">2</span> <span class="op">*</span> <span class="va">p</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">test_info</span> <span class="op">&lt;-</span> <span class="va">item_info</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">theta</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>total_info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">info</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>se <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">total_info</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">test_info</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">theta</span>, y <span class="op">=</span> <span class="va">total_info</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>color <span class="op">=</span> <span class="st">"#4472C4"</span>, linewidth <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_area</span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#4472C4"</span>, alpha <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Test Information Function"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"θ"</span>, y <span class="op">=</span> <span class="st">"Total Information"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_irt</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">test_info</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">theta</span>, y <span class="op">=</span> <span class="va">se</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>color <span class="op">=</span> <span class="st">"#E15759"</span>, linewidth <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.5</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">annotate</span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">3</span>, y <span class="op">=</span> <span class="fl">0.32</span>, label <span class="op">=</span> <span class="st">"SE = 0.3"</span>, size <span class="op">=</span> <span class="fl">3</span>, color <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">annotate</span><span class="op">(</span><span class="st">"text"</span>, x <span class="op">=</span> <span class="fl">3</span>, y <span class="op">=</span> <span class="fl">0.52</span>, label <span class="op">=</span> <span class="st">"SE = 0.5"</span>, size <span class="op">=</span> <span class="fl">3</span>, color <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Standard Error of Measurement"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"θ"</span>, y <span class="op">=</span> <span class="st">"SE(θ)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_irt</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html">grid.arrange</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">p2</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-tif" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-tif-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ch04-parameter_files/figure-html/fig-tif-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tif-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.3: Fungsi Informasi Tes untuk tes 10 soal dengan soal yang tersebar di seluruh rentang kesulitan. Tes paling presisi di sekitar θ = 0 dan kehilangan presisi di ekstrem.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>For adaptive testing design, the TIF is the primary tool for evaluating whether a test is doing what you want. A hiring assessment targeting the average-to-above-average range should show its TIF peak there. A certification exam with a single pass/fail cutoff should concentrate information at the cut score.</p>
+</section><section id="sec-ringkasan-bab4" class="level2" data-number="4.6"><h2 data-number="4.6" class="anchored" data-anchor-id="sec-ringkasan-bab4">
+<span class="header-section-number">4.6</span> Ringkasan</h2>
+<p>Tiga parameter, tiga pertanyaan berbeda:</p>
+<p><span class="math inline">\(b\)</span> asks: <em>where</em> on the ability scale does this item function?</p>
+<p><span class="math inline">\(a\)</span> asks: <em>how precisely</em> does it function at that location?</p>
+<p><span class="math inline">\(c\)</span> asks: <em>what is the floor</em> when ability approaches zero?</p>
+<p>Ignoring discrimination means treating all items as equally informative — they’re not. The bias this introduces is real, systematic, and consequential for scoring and test evaluation. The test information function translates these parameters into a direct statement about measurement precision, giving you a principled basis for test design decisions that CTT cannot provide.</p>
+</section><section id="latihan" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="latihan">Latihan</h2>
+<ol type="1">
+<li><p>Untuk empat soal dalam gambar galeri, urutkan berdasarkan informasi soal maksimum yang mungkin. What does the ranking suggest about which item should receive priority in test revision?</p></li>
+<li><p>Sebuah asesmen 15 soal sedang dikembangkan untuk seleksi ke program pelatihan manajemen. The target population has <span class="math inline">\(\theta \sim N(0.5, 1)\)</span> (slightly above average). Design an item difficulty distribution (set of <span class="math inline">\(b\)</span> values) that maximizes test information in the relevant ability range.</p></li>
+<li><p>Menggunakan <a href="https://philchalmers.github.io/mirt/">mirt</a>, pasang model 2PL dan plot fungsi informasi tes. Identify the theta range where <span class="math inline">\(SE &lt; 0.4\)</span>.</p></li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/">mirt</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html">data</a></span><span class="op">(</span><span class="va">LSAT6</span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">LSAT6</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Plot test information function</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">model</span>, type <span class="op">=</span> <span class="st">"info"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Get information at specific theta values</span></span>
+<span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/testinfo.html">testinfo</a></span><span class="op">(</span><span class="va">model</span>, Theta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">3</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./ch03-model-irt.html" class="pagination-link" aria-label="Frederic Lord dan Model yang Mengikuti Data">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Frederic Lord dan Model yang Mengikuti Data</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch05-estimasi.html" class="pagination-link" aria-label="Bekerja Mundur: Bagaimana Parameter Ditemukan">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Bekerja Mundur: Bagaimana Parameter Ditemukan</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+</body></html>

@@ -1,0 +1,483 @@
+# Menyatukan Semuanya: Analisis IRT Lengkap di R {#sec-praktik-r}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Bab-bab sebelumnya membangun fondasi konseptual dan matematis. Bab ini menelusuri alur analisis IRT yang lengkap — dari data mentah ke parameter akhir ke hasil yang dilaporkan — menggunakan kode R nyata yang bisa kamu adaptasi untuk pekerjaanmu sendiri.
+
+Kita akan menggunakan dua dataset: asesmen kompetensi tersimulasi (soal biner) dan dataset `Science` dari `{mirt}` (soal politomus). Alur kerja mencakup pemilihan model, estimasi parameter, evaluasi fit, dan penskoran person.
+
+## Alur Analisis {#sec-alur}
+
+Analisis IRT yang dapat dipertahankan mengikuti urutan yang konsisten:
+
+1. Periksa dimensionalitas — apakah ada satu faktor dominan?
+2. Periksa independensi lokal — apakah soal independen dengan kemampuan yang diketahui?
+3. Pilih dan pasang model
+4. Evaluasi fit soal — soal mana yang berperilaku tidak terduga?
+5. Evaluasi fit model — apakah model keseluruhan bekerja?
+6. Ekstrak dan interpretasikan parameter
+7. Skor person dan evaluasi standard error
+
+```{r}
+#| label: setup-ch7
+#| warning: false
+#| message: false
+
+library(mirt)
+library(eRm)
+library(tidyverse)
+
+# Set seed for reproducibility
+set.seed(1234)
+```
+
+## Langkah 1: Simulasikan Dataset Asesmen Kompetensi {#sec-simulasi}
+
+Kita akan mensimulasikan asesmen kompetensi biner 20 soal dengan 400 kandidat. Soal-soal mencakup rentang kesulitan yang masuk akal dan memiliki diskriminasi sedang hingga baik.
+
+```{r}
+#| label: simulate-data
+
+# --- Data generation parameters ---
+n_persons <- 400
+n_items <- 20
+
+# True person abilities (realistic candidate pool: slightly above average)
+true_theta <- rnorm(n_persons, mean = 0.3, sd = 1.0)
+
+# True item parameters
+item_params <- tibble(
+  item = paste0("C", str_pad(1:n_items, 2, pad = "0")),
+  a_true = c(rep(1.0, n_items)),          # Rasch: equal discrimination
+  b_true = seq(-2.5, 2.5, length.out = n_items)
+)
+
+# Generate response matrix
+response_matrix <- matrix(NA, n_persons, n_items)
+for (j in 1:n_items) {
+  a <- item_params$a_true[j]
+  b <- item_params$b_true[j]
+  p <- exp(a * (true_theta - b)) / (1 + exp(a * (true_theta - b)))
+  response_matrix[, j] <- rbinom(n_persons, 1, p)
+}
+
+colnames(response_matrix) <- item_params$item
+resp_df <- as.data.frame(response_matrix)
+
+cat("Response matrix dimensions:", dim(response_matrix), "\n")
+cat("Mean score:", round(mean(rowSums(response_matrix)), 1), "out of", n_items, "\n")
+cat("Item p-values range:", round(range(colMeans(response_matrix)), 2), "\n")
+```
+
+## Langkah 2: Pemeriksaan Dimensionalitas {#sec-dimensionalitas}
+
+IRT models (except MIRT) assume a single dominant latent dimension. Before fitting, check whether this assumption is reasonable.
+
+```{r}
+#| label: fig-dimensionality
+#| fig-cap: "Scree plot from tetrachoric correlation matrix. A clear elbow after the first factor suggests unidimensionality is reasonable. The first eigenvalue dominates."
+#| warning: false
+
+# Eigenvalues of tetrachoric correlation matrix
+tet_cor <- psych::tetrachoric(response_matrix)$rho
+eigenvalues <- eigen(tet_cor)$values
+
+tibble(
+  factor = 1:n_items,
+  eigenvalue = eigenvalues
+) |>
+  filter(factor <= 10) |>
+  ggplot(aes(x = factor, y = eigenvalue)) +
+  geom_line(color = "grey60", linewidth = 0.8) +
+  geom_point(size = 3, color = "#4472C4") +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey40") +
+  scale_x_continuous(breaks = 1:10) +
+  labs(
+    title = "Scree Plot: Tetrachoric Correlations",
+    subtitle = paste0("Ratio of 1st to 2nd eigenvalue: ",
+                      round(eigenvalues[1]/eigenvalues[2], 1), "x"),
+    x = "Factor", y = "Eigenvalue"
+  ) +
+  theme_irt()
+```
+
+```{r}
+#| label: dimensionality-ratio
+
+# Variance explained by first factor
+var_explained_1 <- eigenvalues[1] / sum(eigenvalues)
+cat("Variance explained by Factor 1:", round(var_explained_1 * 100, 1), "%\n")
+
+# Ratio criterion: ratio > 3 suggests unidimensionality
+cat("Eigenvalue ratio (F1/F2):", round(eigenvalues[1]/eigenvalues[2], 2), "\n")
+```
+
+::: {.callout-tip}
+## Kriteria Dimensionalitas
+
+Rasio eigenvalue pertama-terhadap-kedua di atas 3–4 umumnya digunakan sebagai dukungan informal untuk unidimensionalitas. Untuk uji yang lebih formal, pasang model bifactor dan bandingkan koefisien $\omega_h$ (omega hierarkis) — nilai di atas 0,80 umumnya mendukung perlakuan data sebagai efektif unidimensional.
+:::
+
+## Langkah 3: Pasang Model Rasch {#sec-pasang-rasch}
+
+Dengan dimensionalitas yang telah ditetapkan, pasang model Rasch melalui CML (`{eRm}`) dan MML (`{mirt}`) untuk perbandingan.
+
+```{r}
+#| label: fit-rasch
+#| warning: false
+#| message: false
+
+# --- CML via eRm ---
+rasch_cml <- RM(resp_df)
+
+# --- MML via mirt ---
+rasch_mml <- mirt(resp_df, 1, itemtype = "Rasch", verbose = FALSE)
+
+# Extract item difficulties
+b_cml <- sort(-rasch_cml$betapar)  # eRm returns easiness params
+b_mml_raw <- coef(rasch_mml, simplify = TRUE)$items
+
+# mirt parameterizes as d (intercept), convert to b: b = -d/a
+b_mml <- -b_mml_raw[, "d"] / 1  # a=1 for Rasch
+
+# Compare
+comparison <- tibble(
+  item = item_params$item,
+  b_true = item_params$b_true,
+  b_cml = b_cml,
+  b_mml = b_mml[order(b_mml)]
+)
+
+cat("CML-True correlation:", round(cor(comparison$b_true, comparison$b_cml), 3), "\n")
+cat("MML-True correlation:", round(cor(comparison$b_true, comparison$b_mml), 3), "\n")
+```
+
+## Langkah 4: Evaluasi Fit Soal {#sec-fit-soal}
+
+Bahkan setelah memasang model, soal-soal individual mungkin tidak sesuai dengan ekspektasi Rasch. Statistik fit soal memberi tahu kamu soal mana yang bermasalah.
+
+Dua indeks fit yang paling umum dilaporkan dalam analisis Rasch adalah **infit** (tertimbang, sensitif terhadap respons tak terduga dekat kesulitan soal) dan **outfit** (tidak tertimbang, sensitif terhadap respons tak terduga jauh dari kesulitan soal).
+
+Nilai yang diharapkan sekitar 1,0. Nilai yang jauh di atas 1,0 menunjukkan soal yang lebih tidak dapat diprediksi dari yang diharapkan model (underfit — terlalu berisik). Nilai yang jauh di bawah 1,0 menunjukkan soal yang lebih dapat diprediksi dari yang diharapkan (overfit — mungkin dependensi soal atau redundansi).
+
+```{r}
+#| label: fig-item-fit
+#| fig-cap: "Item fit statistics from the Rasch model. Items within the shaded bands (0.7–1.3 for infit, 0.5–1.5 for outfit) are generally considered acceptable."
+#| warning: false
+
+# Item fit from eRm
+person_params_cml <- person.parameter(rasch_cml)
+fit_stats <- itemfit(person_params_cml)
+
+fit_df <- tibble(
+  item = rownames(fit_stats$i.outfitMSQ |> as.matrix()),
+  infit  = as.numeric(fit_stats$i.infitMSQ),
+  outfit = as.numeric(fit_stats$i.outfitMSQ),
+  infit_t = as.numeric(fit_stats$i.infitZ),
+  outfit_t = as.numeric(fit_stats$i.outfitZ)
+) |>
+  mutate(item_num = as.integer(str_extract(item, "\\d+"))) |>
+  arrange(item_num)
+
+fit_df |>
+  select(item, infit, outfit) |>
+  pivot_longer(c(infit, outfit), names_to = "statistic", values_to = "value") |>
+  ggplot(aes(x = item, y = value, color = statistic)) +
+  geom_hline(yintercept = 1.0, color = "grey60") +
+  geom_hline(yintercept = c(0.7, 1.3), linetype = "dashed", color = "#4472C4", alpha = 0.5) +
+  geom_hline(yintercept = c(0.5, 1.5), linetype = "dotted", color = "#E15759", alpha = 0.5) +
+  geom_point(size = 2.5) +
+  scale_color_manual(values = c("#4472C4", "#E15759")) +
+  labs(
+    title = "Item Fit Statistics",
+    subtitle = "Dashed: infit bounds (0.7–1.3). Dotted: outfit bounds (0.5–1.5)",
+    x = NULL, y = "Mean Square Fit",
+    color = NULL
+  ) +
+  theme_irt() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "bottom")
+```
+
+```{r}
+#| label: flag-misfitting
+
+# Flag items outside acceptable bounds
+fit_df |>
+  filter(infit < 0.7 | infit > 1.3 | outfit < 0.5 | outfit > 1.5) |>
+  select(item, infit, outfit) |>
+  mutate(across(c(infit, outfit), ~round(.x, 3))) |>
+  knitr::kable(caption = "Potentially misfitting items")
+```
+
+## Langkah 5: Evaluasi Fit Model Keseluruhan {#sec-fit-model}
+
+Di luar soal-soal individual, kamu bisa membandingkan model-model yang bersaing untuk melihat mana yang lebih cocok dengan data.
+
+```{r}
+#| label: model-comparison
+#| warning: false
+#| message: false
+
+# Compare Rasch, 2PL, and 3PL
+model_1pl <- mirt(resp_df, 1, itemtype = "Rasch", verbose = FALSE)
+model_2pl <- mirt(resp_df, 1, itemtype = "2PL", verbose = FALSE)
+
+# Likelihood ratio test
+anova_result <- anova(model_1pl, model_2pl)
+print(anova_result)
+```
+
+```{r}
+#| label: model-fit-indices
+
+# Absolute fit indices
+M2_1pl <- mirt::M2(model_1pl, type = "M2")
+M2_2pl <- mirt::M2(model_2pl, type = "M2")
+
+tibble(
+  Model = c("Rasch (1PL)", "2PL"),
+  M2 = c(M2_1pl$M2, M2_2pl$M2),
+  df = c(M2_1pl$df, M2_2pl$df),
+  p_value = c(M2_1pl$p, M2_2pl$p),
+  RMSEA = c(M2_1pl$RMSEA, M2_2pl$RMSEA),
+  CFI = c(M2_1pl$CFI, M2_2pl$CFI)
+) |>
+  mutate(across(where(is.numeric), ~round(.x, 3))) |>
+  knitr::kable(caption = "Model fit comparison: Rasch vs 2PL")
+```
+
+## Langkah 6: Ekstrak dan Visualisasikan Parameter {#sec-visualisasi-parameter}
+
+```{r}
+#| label: fig-item-parameters
+#| fig-cap: "Item difficulty estimates with 95% confidence intervals. Items span the full ability range, providing measurement information across the population."
+#| warning: false
+
+# CML standard errors from eRm
+b_se <- rasch_cml$se.beta
+
+item_summary <- tibble(
+  item = names(rasch_cml$betapar),
+  b_estimate = -rasch_cml$betapar,
+  b_se = b_se,
+  b_lower = b_estimate - 1.96 * b_se,
+  b_upper = b_estimate + 1.96 * b_se
+) |>
+  arrange(b_estimate) |>
+  mutate(item = factor(item, levels = item))
+
+ggplot(item_summary, aes(x = item, y = b_estimate)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey60") +
+  geom_errorbar(aes(ymin = b_lower, ymax = b_upper),
+                width = 0.3, color = "grey60") +
+  geom_point(size = 3, color = "#4472C4") +
+  labs(
+    title = "Item Difficulty Estimates (Rasch Model, CML)",
+    subtitle = "Error bars: 95% confidence intervals. Ordered by difficulty.",
+    x = NULL, y = "Difficulty (logits)"
+  ) +
+  theme_irt() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+#| label: fig-wright-map
+#| fig-cap: "Wright Map (Person-Item Map): person abilities and item difficulties on the same scale. Good coverage means items span the range where most persons fall."
+#| warning: false
+
+# Person estimates
+theta_est <- as.numeric(unlist(person_params_cml$thetapar))
+
+# Wright map data
+person_df <- tibble(theta = theta_est[is.finite(theta_est)], type = "Person")
+item_df   <- tibble(theta = item_summary$b_estimate, type = "Item")
+
+ggplot() +
+  # Person distribution
+  geom_histogram(data = person_df, aes(x = theta, y = after_stat(density)),
+                 bins = 30, fill = "#4472C4", alpha = 0.5) +
+  # Item locations
+  geom_rug(data = item_df, aes(x = theta), color = "#E15759",
+           linewidth = 1, length = unit(0.07, "npc")) +
+  geom_vline(data = item_df, aes(xintercept = theta),
+             color = "#E15759", alpha = 0.3, linewidth = 0.5) +
+  scale_y_continuous(labels = scales::percent) +
+  annotate("text", x = 3.5, y = 0.35, label = "Red lines:\nItem difficulties",
+           color = "#E15759", size = 3, hjust = 1) +
+  annotate("text", x = -3.5, y = 0.35, label = "Blue bars:\nPerson abilities",
+           color = "#4472C4", size = 3, hjust = 0) +
+  labs(
+    title = "Wright Map: Person Abilities and Item Difficulties",
+    subtitle = "Good targeting: item difficulties should span the person distribution",
+    x = "Logit Scale (θ)", y = "Density"
+  ) +
+  theme_irt()
+```
+
+Wright Map adalah salah satu alat diagnostik paling berguna dalam analisis Rasch. Ia menempatkan person dan soal pada skala logit yang sama, membuat langsung terlihat apakah tes ditargetkan dengan baik ke populasi. Soal yang terlalu jauh di atas distribusi person terlalu sulit — mereka memberikan informasi tentang rentang kemampuan di mana sedikit person berada. Soal yang terlalu jauh di bawah terlalu mudah karena alasan yang sama.
+
+## Langkah 7: Skor Person dan Standard Error {#sec-skor-person}
+
+```{r}
+#| label: fig-person-scores
+#| fig-cap: "Estimasi kemampuan person (EAP) dengan standard error individual. Standard error lebih besar di ekstrem distribusi kemampuan di mana informasi tes paling rendah."
+#| warning: false
+
+# EAP person scores from mirt
+scores_with_se <- fscores(model_1pl, method = "EAP", full.scores.SE = TRUE)
+
+score_df <- tibble(
+  theta_hat = scores_with_se[, 1],
+  se = scores_with_se[, 2]
+) |>
+  arrange(theta_hat) |>
+  mutate(rank = row_number())
+
+# Sample every 5th person for clarity
+score_df_sample <- score_df |> filter(rank %% 3 == 0)
+
+ggplot(score_df_sample, aes(x = theta_hat, y = se)) +
+  geom_point(alpha = 0.5, color = "#4472C4", size = 1.5) +
+  geom_smooth(method = "loess", se = FALSE, color = "#E15759", linewidth = 1.2) +
+  labs(
+    title = "Person Ability Estimates and Standard Errors",
+    subtitle = "SE is smallest where the test is most informative (near the center)",
+    x = "Estimated Ability (θ̂)",
+    y = "Standard Error of Measurement"
+  ) +
+  theme_irt()
+```
+
+```{r}
+#| label: score-summary
+
+# Summary statistics of person estimates
+score_df |>
+  summarise(
+    mean_theta = mean(theta_hat),
+    sd_theta = sd(theta_hat),
+    mean_se = mean(se),
+    pct_se_below_0.5 = mean(se < 0.5) * 100
+  ) |>
+  mutate(across(everything(), ~round(.x, 2))) |>
+  knitr::kable(caption = "Person score summary")
+```
+
+## Contoh Politomus Lengkap: GRM pada Dataset Science {#sec-contoh-politomus}
+
+```{r}
+#| label: grm-full-example
+#| warning: false
+#| message: false
+
+data(Science)
+
+# Quick look
+cat("Dimensions:", dim(Science), "\n")
+cat("Score range per item:", range(Science), "\n")
+
+# Dimensionality check
+tet_science <- psych::polychoric(Science)$rho
+ev_science <- eigen(tet_science)$values
+cat("Eigenvalue ratio:", round(ev_science[1]/ev_science[2], 2), "\n")
+
+# Fit GRM
+grm_model <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+
+# Item parameters
+grm_params <- coef(grm_model, simplify = TRUE)$items
+round(grm_params, 3)
+```
+
+```{r}
+#| label: fig-grm-tif
+#| fig-cap: "Test information function for the Science GRM. The test is most informative around θ = 0 to θ = 1."
+#| warning: false
+
+plot(grm_model, type = "info",
+     main = "Test Information: Science GRM",
+     sub = "")
+```
+
+```{r}
+#| label: grm-item-fit
+#| warning: false
+
+# Item fit for GRM
+grm_fit <- mirt::itemfit(grm_model)
+grm_fit |>
+  select(item = item, S_X2 = S_X2, df = df.S_X2, p = p.S_X2) |>
+  mutate(across(where(is.numeric), ~round(.x, 3)),
+         flag = if_else(p < 0.05, "⚠ Check", "OK")) |>
+  knitr::kable(caption = "GRM item fit (S-X2 statistic)")
+```
+
+## Ringkasan: Alur Lengkap Sekilas {#sec-ringkasan-alur}
+
+```{r}
+#| label: tbl-workflow
+#| tbl-cap: "IRT analysis workflow with R functions for each step."
+#| echo: false
+
+tibble(
+  Step = 1:8,
+  Task = c(
+    "Check dimensionality",
+    "Check local independence",
+    "Select model",
+    "Fit model",
+    "Evaluate item fit",
+    "Evaluate model fit",
+    "Extract parameters",
+    "Score persons"
+  ),
+  `Key R function` = c(
+    "psych::tetrachoric() + eigen()",
+    "mirt::residuals() — Yen's Q3",
+    "anova(model1, model2) / theory",
+    "mirt() / eRm::RM() / eRm::PCM()",
+    "mirt::itemfit() / eRm::itemfit()",
+    "mirt::M2() / anova()",
+    "coef(model, simplify=TRUE)",
+    "mirt::fscores(method='EAP')"
+  ),
+  `What you're checking` = c(
+    "Is one dominant factor present?",
+    "Are items correlated after conditioning on θ?",
+    "Binary or polytomous? Rasch or 2PL?",
+    "CML for Rasch; MML for 2PL/GRM",
+    "Which items don't fit the model?",
+    "Does the model fit the data overall?",
+    "a, b, thresholds per item",
+    "θ̂ and SE(θ̂) per person"
+  )
+) |>
+  knitr::kable()
+```
+
+## Latihan {.unnumbered}
+
+1. The simulation in this chapter used Rasch-conforming data (equal discrimination). Modify it to include two items with $a = 0.25$ (low discrimination) and two with $a = 2.5$ (high discrimination). Re-run the item fit analysis. Are the misfitting items correctly flagged?
+
+2. The Wright Map showed items spanning from -2.5 to +2.5 logits. If the target population has $\theta \sim N(1.0, 0.8)$ (a high-performing group), which items are most useful and which are wasted? How would you redesign the item difficulty distribution?
+
+3. Using the `Science` dataset, compute EAP person scores from the GRM and compare them to raw sum scores. At which raw score values does the non-linearity of the IRT transformation become most visible?
+
+```{r}
+#| eval: false
+
+scores_grm <- fscores(grm_model, method = "EAP")[, 1]
+raw_science <- rowSums(Science)
+
+tibble(raw = raw_science, irt = scores_grm) |>
+  ggplot(aes(x = raw, y = irt)) +
+  geom_jitter(alpha = 0.3, width = 0.1) +
+  geom_smooth(method = "loess", se = FALSE) +
+  labs(x = "Raw sum score", y = "IRT ability estimate (EAP)")
+```
+
+4. Local independence is often violated when items share a common stimulus (a scenario-based SJT, or a case-based assessment). Using `residuals(model, type = "Q3")`, check for item pairs with Q3 > 0.2 in the simulated dataset. What would you do if you found a violation?

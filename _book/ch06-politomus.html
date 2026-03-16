@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>6&nbsp; Melampaui Benar dan Salah: Model IRT Politomus – Mengukur yang Tak Kasat Mata: Pengantar Praktis IRT dan Model Rasch</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch07-praktik-r.html" rel="next">
+<link href="./ch05-estimasi.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-70a47bd5681a7291082a5b9f83d58762.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+</head>
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch06-politomus.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Melampaui Benar dan Salah: Model IRT Politomus</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Mengukur yang Tak Kasat Mata: Pengantar Praktis IRT dan Model Rasch</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kata Pengantar</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01-masalah-pengukuran.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Masalah yang Tak Dibicarakan</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02-rasch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Georg Rasch dan Gagasan Objektivitas Spesifik</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03-model-irt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Frederic Lord dan Model yang Mengikuti Data</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04-parameter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Membaca Parameter</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05-estimasi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Bekerja Mundur: Bagaimana Parameter Ditemukan</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06-politomus.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Melampaui Benar dan Salah: Model IRT Politomus</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07-praktik-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Menyatukan Semuanya: Analisis IRT Lengkap di R</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referensi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referensi</span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Daftar Isi</h2>
+   
+  <ul>
+<li><a href="#sec-arti-kategori" id="toc-sec-arti-kategori" class="nav-link active" data-scroll-target="#sec-arti-kategori"><span class="header-section-number">6.1</span> Apa Artinya Memilih Kategori 3</a></li>
+  <li>
+<a href="#sec-grm" id="toc-sec-grm" class="nav-link" data-scroll-target="#sec-grm"><span class="header-section-number">6.2</span> Fumiko Samejima dan Graded Response Model</a>
+  <ul class="collapse">
+<li><a href="#kapan-menggunakan-grm" id="toc-kapan-menggunakan-grm" class="nav-link" data-scroll-target="#kapan-menggunakan-grm"><span class="header-section-number">6.2.1</span> Kapan Menggunakan GRM</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#sec-rasch-politomus" id="toc-sec-rasch-politomus" class="nav-link" data-scroll-target="#sec-rasch-politomus"><span class="header-section-number">6.3</span> Warisan Georg Rasch: Rating Scale dan Partial Credit Model</a>
+  <ul class="collapse">
+<li><a href="#sec-rsm" id="toc-sec-rsm" class="nav-link" data-scroll-target="#sec-rsm"><span class="header-section-number">6.3.1</span> Rating Scale Model (RSM) — Andrich</a></li>
+  <li><a href="#sec-pcm" id="toc-sec-pcm" class="nav-link" data-scroll-target="#sec-pcm"><span class="header-section-number">6.3.2</span> Partial Credit Model (PCM) — Masters</a></li>
+  </ul>
+</li>
+  <li><a href="#sec-gpcm" id="toc-sec-gpcm" class="nav-link" data-scroll-target="#sec-gpcm"><span class="header-section-number">6.4</span> Generalized Partial Credit Model (GPCM) — Muraki</a></li>
+  <li><a href="#sec-politomus-tanpa-tebakan" id="toc-sec-politomus-tanpa-tebakan" class="nav-link" data-scroll-target="#sec-politomus-tanpa-tebakan"><span class="header-section-number">6.5</span> Tidak Ada Lantai Tebakan dalam Model Politomus</a></li>
+  <li><a href="#sec-pilihan-politomus" id="toc-sec-pilihan-politomus" class="nav-link" data-scroll-target="#sec-pilihan-politomus"><span class="header-section-number">6.6</span> Model Politomus Mana dan Kapan?</a></li>
+  <li><a href="#sec-politomus-r" id="toc-sec-politomus-r" class="nav-link" data-scroll-target="#sec-politomus-r"><span class="header-section-number">6.7</span> Memasang Model Politomus di R</a></li>
+  <li><a href="#sec-ringkasan-bab6" id="toc-sec-ringkasan-bab6" class="nav-link" data-scroll-target="#sec-ringkasan-bab6"><span class="header-section-number">6.8</span> Ringkasan</a></li>
+  <li><a href="#latihan" id="toc-latihan" class="nav-link" data-scroll-target="#latihan">Latihan</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title"><span id="sec-politomus" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Melampaui Benar dan Salah: Model IRT Politomus</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><p>Semua yang ada di bab-bab sebelumnya mengasumsikan soal memiliki dua kemungkinan respons: benar atau salah, ya atau tidak. Tapi sebagian besar instrumen yang digunakan dalam talent science tidak bekerja seperti itu.</p>
+<p>Soal kompetensi kepemimpinan mungkin bertanya: “Orang ini berkomunikasi dengan jelas kepada para pemangku kepentingan” dengan pilihan dari 1 (Tidak Pernah) hingga 5 (Selalu). Soal skala keterlibatan mungkin bertanya: “Saya merasa bersemangat dengan pekerjaan saya” pada skala persetujuan 7 poin. Rubrik wawancara perilaku mungkin memberikan 0, 1, 2, atau 3 poin berdasarkan kualitas bukti yang diberikan.</p>
+<p>Ini adalah <strong>soal politomus</strong> — soal dengan lebih dari dua kategori respons yang dipesan. Dan mereka memerlukan model IRT tersendiri.</p>
+<p>Empat peneliti mengembangkan solusi inti, bekerja sebagian besar secara independen dari tahun 1960-an hingga 1990-an: <strong>Fumiko Samejima</strong> di University of Tennessee, <strong>Georg Rasch</strong> dan penerus intelektual langsungnya <strong>David Andrich</strong> di University of Western Australia, <strong>Gerhard Fischer</strong> di University of Vienna, dan <strong>Eiji Muraki</strong> di Educational Testing Service. Setiap model yang mereka bangun mencerminkan asumsi berbeda tentang apa arti kategori respons.</p>
+<section id="sec-arti-kategori" class="level2" data-number="6.1"><h2 data-number="6.1" class="anchored" data-anchor-id="sec-arti-kategori">
+<span class="header-section-number">6.1</span> Apa Artinya Memilih Kategori 3</h2>
+<p>Sebelum matematika, ada pertanyaan konseptual yang menentukan model mana yang kamu butuhkan: <em>apa artinya ketika seseorang memilih kategori tengah?</em></p>
+<p>Ada dua jawaban berbeda, dan keduanya mengarah ke model yang berbeda.</p>
+<p><strong>Jawaban 1:</strong> Kategori mewakili ambang kumulatif. Memilih kategori 3 berarti: “Saya berada di atas ambang antara 2 dan 3, tapi tidak di atas ambang antara 3 dan 4.” Respons adalah kategori <em>tertinggi</em> yang dicapai person. Logika ini secara alami menimbulkan Graded Response Model.</p>
+<p><strong>Jawaban 2:</strong> Kategori mewakili langkah-langkah sekuensial. Mendapatkan skor 3 pada soal constructed response berarti: kamu menyelesaikan langkah 0→1, 1→2, dan 2→3. Setiap langkah adalah pencapaian yang berbeda. Logika ini menimbulkan model Partial Credit dan Rating Scale.</p>
+<p>Kedua pandangan dapat dipertahankan. Pilihan yang tepat bergantung pada sifat soal-soal kamu dan apa yang secara substantif diwakili kategori.</p>
+</section><section id="sec-grm" class="level2" data-number="6.2"><h2 data-number="6.2" class="anchored" data-anchor-id="sec-grm">
+<span class="header-section-number">6.2</span> Fumiko Samejima dan Graded Response Model</h2>
+<p>Fumiko Samejima menerbitkan Graded Response Model (GRM) miliknya pada tahun 1969 — tahun yang sama manusia mendarat di bulan — dalam sebuah monograf yang, selama bertahun-tahun, hanya dikenal oleh para spesialis. Model yang ia kembangkan kini menjadi model IRT politomus yang paling banyak digunakan dalam penelitian psikologis.</p>
+<p>Samejima’s approach: for an item with <span class="math inline">\(K\)</span> categories (scored 0 through <span class="math inline">\(K-1\)</span>), define a <strong>boundary response function</strong> for each category boundary. The probability of scoring <em>at or above category k</em> follows a standard logistic function:</p>
+<p><span class="math display">\[P^*(X_{ij} \geq k \mid \theta_i, a_j, b_{jk}) = \frac{e^{a_j(\theta_i - b_{jk})}}{1 + e^{a_j(\theta_i - b_{jk})}}\]</span></p>
+<p><strong>Formal:</strong> <span class="math inline">\(P^*\)</span> here is the probability of scoring at or above category <span class="math inline">\(k\)</span>, and it follows a 2PL-form logistic function with item discrimination <span class="math inline">\(a_j\)</span> and a category-specific difficulty (threshold) <span class="math inline">\(b_{jk}\)</span>.</p>
+<p><strong>Plain:</strong> For a 5-category item, there are four boundaries: 0→1, 1→2, 2→3, and 3→4. Each boundary has its own difficulty threshold <span class="math inline">\(b_{jk}\)</span> — the ability level at which a person has a 50% chance of scoring at or above that category. The item has one discrimination parameter <span class="math inline">\(a_j\)</span> shared across all boundaries.</p>
+<p>The probability of scoring in exactly category <span class="math inline">\(k\)</span> is:</p>
+<p><span class="math display">\[P(X_{ij} = k) = P^*(X \geq k) - P^*(X \geq k+1)\]</span></p>
+<p>with the convention that <span class="math inline">\(P^*(X \geq 0) = 1\)</span> and <span class="math inline">\(P^*(X \geq K) = 0\)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fl">1.5</span></span>
+<span><span class="va">b_thresholds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span>  <span class="co"># 4 thresholds for 5 categories</span></span>
+<span><span class="va">theta_range</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span>, by <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Boundary response functions</span></span>
+<span><span class="va">boundary_data</span> <span class="op">&lt;-</span> <span class="fu">map_dfr</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">b_thresholds</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">tibble</span><span class="op">(</span></span>
+<span>    theta <span class="op">=</span> <span class="va">theta_range</span>,</span>
+<span>    boundary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"P(X ≥ "</span>, <span class="va">k</span>, <span class="st">")"</span><span class="op">)</span>,</span>
+<span>    prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_range</span> <span class="op">-</span> <span class="va">b_thresholds</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
+<span>           <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span> <span class="op">*</span> <span class="op">(</span><span class="va">theta_range</span> <span class="op">-</span> <span class="va">b_thresholds</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p_boundary</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">boundary_data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">theta</span>, y <span class="op">=</span> <span class="va">prob</span>, color <span class="op">=</span> <span class="va">boundary</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_color_brewer</span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"Blues"</span>, direction <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Boundary Response Functions"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"P(score ≥ k) for k = 1, 2, 3, 4"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"θ"</span>, y <span class="op">=</span> <span class="st">"P(X ≥ k)"</span>, color <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_irt</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Category response functions</span></span>
+<span><span class="va">cat_probs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">theta_range</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">p_above</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span></span>
+<span>  <span class="fl">1</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">b_thresholds</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span><span class="op">*</span><span class="op">(</span><span class="va">theta_range</span><span class="op">-</span><span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">a</span><span class="op">*</span><span class="op">(</span><span class="va">theta_range</span><span class="op">-</span><span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fl">0</span></span>
+<span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">cat_probs</span><span class="op">[</span>, <span class="va">k</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">p_above</span><span class="op">[</span>, <span class="va">k</span><span class="op">]</span> <span class="op">-</span> <span class="va">p_above</span><span class="op">[</span>, <span class="va">k</span><span class="op">+</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">category_data</span> <span class="op">&lt;-</span> <span class="fu">as_tibble</span><span class="op">(</span><span class="va">cat_probs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">set_names</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Category"</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>theta <span class="op">=</span> <span class="va">theta_range</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="va">theta</span>, names_to <span class="op">=</span> <span class="st">"category"</span>, values_to <span class="op">=</span> <span class="st">"prob"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p_category</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">category_data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">theta</span>, y <span class="op">=</span> <span class="va">prob</span>, color <span class="op">=</span> <span class="va">category</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_color_brewer</span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"RdYlBu"</span>, direction <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Category Response Functions"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"P(score = k) for k = 0, 1, 2, 3, 4"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"θ"</span>, y <span class="op">=</span> <span class="st">"P(X = k)"</span>, color <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_irt</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html">grid.arrange</a></span><span class="op">(</span><span class="va">p_boundary</span>, <span class="va">p_category</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-grm" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-grm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ch06-politomus_files/figure-html/fig-grm-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: Graded Response Model for a 5-category item. Left: boundary response functions — the probability of scoring at or above each category. Right: category response functions — the probability of scoring in exactly each category.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>The category response functions on the right have the characteristic “hill” shape for middle categories. Each category dominates a different region of the ability axis: category 0 is most likely for very low ability, category 4 for very high ability, and the middle categories each have their “home range” in between.</p>
+<section id="kapan-menggunakan-grm" class="level3" data-number="6.2.1"><h3 data-number="6.2.1" class="anchored" data-anchor-id="kapan-menggunakan-grm">
+<span class="header-section-number">6.2.1</span> Kapan Menggunakan GRM</h3>
+<p>GRM adalah pilihan alami ketika: - Kategori respons mewakili penilaian berurutan (Tidak Pernah / Jarang / Kadang-kadang / Sering / Selalu) - Soal-soal masuk akal berbeda dalam seberapa curam mereka mendiskriminasi (diskriminasi <span class="math inline">\(a\)</span> bervariasi per soal) - Kategori mewakili ambang kumulatif daripada pencapaian sekuensial</p>
+<p>Untuk sebagian besar skala kepribadian dan sikap dalam talent science, GRM adalah model politomus yang tepat.</p>
+</section></section><section id="sec-rasch-politomus" class="level2" data-number="6.3"><h2 data-number="6.3" class="anchored" data-anchor-id="sec-rasch-politomus">
+<span class="header-section-number">6.3</span> Warisan Georg Rasch: Rating Scale dan Partial Credit Model</h2>
+<p>Georg Rasch memperluas model binernya ke respons berurutan, dan David Andrich memformalkan perluasan ini menjadi <strong>Rating Scale Model (RSM)</strong> pada tahun 1978. Kemudian, Gerhard Fischer dan Ivo Molenaar, dan secara terpisah Geoff Masters, mengembangkan <strong>Partial Credit Model (PCM)</strong>.</p>
+<p>Keduanya adalah model keluarga Rasch. Keduanya mewarisi sifat objektivitas spesifik. Perbedaan mereka terletak pada satu asumsi.</p>
+<section id="sec-rsm" class="level3" data-number="6.3.1"><h3 data-number="6.3.1" class="anchored" data-anchor-id="sec-rsm">
+<span class="header-section-number">6.3.1</span> Rating Scale Model (RSM) — Andrich</h3>
+<p>RSM mengasumsikan bahwa kategori respons memiliki makna psikologis yang sama di semua soal. Jika kamu menggunakan skala persetujuan 5 poin (“Sangat Tidak Setuju” hingga “Sangat Setuju”), RSM mengatakan: jarak psikologis antara “Netral” dan “Setuju” sama untuk setiap soal. The category thresholds are uniform.</p>
+<p>The model can be written as:</p>
+<p><span class="math display">\[P(X_{ij} = k \mid \theta_i, b_j, \tau_k) \propto \exp\left[k(\theta_i - b_j) - \sum_{h=0}^{k} \tau_h\right]\]</span></p>
+<p><strong>Formal:</strong> The probability of response in category <span class="math inline">\(k\)</span> is proportional to an exponential function of the category score <span class="math inline">\(k\)</span> times the ability-difficulty gap, minus the cumulative sum of step thresholds <span class="math inline">\(\tau_h\)</span>.</p>
+<p><strong>Plain:</strong> Each item has its own overall difficulty <span class="math inline">\(b_j\)</span> (which shifts the whole response distribution left or right), but all items share the same set of step thresholds <span class="math inline">\(\tau_k\)</span> — the same category structure. Items with higher <span class="math inline">\(b_j\)</span> require more ability to endorse higher categories.</p>
+<p>RSM parsimonis: <span class="math inline">\(J\)</span> kesulitan soal ditambah <span class="math inline">\(K-1\)</span> ambang bersama. Untuk skala 15 soal, 5 kategori: 15 + 4 = 19 parameter. Bandingkan ini dengan GRM, yang memerlukan <span class="math inline">\(15 \times 1\)</span> diskriminasi + <span class="math inline">\(15 \times 4\)</span> ambang = 75 parameter.</p>
+</section><section id="sec-pcm" class="level3" data-number="6.3.2"><h3 data-number="6.3.2" class="anchored" data-anchor-id="sec-pcm">
+<span class="header-section-number">6.3.2</span> Partial Credit Model (PCM) — Masters</h3>
+<p>PCM melonggarkan asumsi RSM tentang ambang bersama. Setiap soal memiliki set ambang langkahnya sendiri:</p>
+<p><span class="math display">\[P(X_{ij} = k \mid \theta_i, \delta_{j1}, ..., \delta_{j,K-1}) \propto \exp\left[\sum_{h=0}^{k} (\theta_i - \delta_{jh})\right]\]</span></p>
+<p><strong>Plain:</strong> Each transition between categories — from 0 to 1, from 1 to 2, and so on — has its own difficulty <span class="math inline">\(\delta_{jh}\)</span>. Getting a score of 3 on item A might require different ability than getting a score of 3 on item B.</p>
+<p>PCM tepat ketika soal-soal mewakili penguasaan parsial nyata dari sub-kemampuan yang berbeda — rubrik di mana setiap poin tambahan memerlukan tingkat kinerja yang berbeda secara kualitatif, bukan hanya “lebih banyak” dari hal yang sama.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># RSM: shared thresholds tau = c(0, -0.5, 0, 0.5) relative to item b</span></span>
+<span><span class="va">tau_shared</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span><span class="op">)</span>  <span class="co"># Step parameters</span></span>
+<span><span class="va">b_rsm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span><span class="op">)</span>  <span class="co"># Item difficulties</span></span>
+<span></span>
+<span><span class="co"># PCM: item-specific thresholds</span></span>
+<span><span class="va">delta_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.2</span>, <span class="fl">0.9</span><span class="op">)</span>,   <span class="co"># Item 1</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span><span class="op">)</span>,    <span class="co"># Item 2</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="fl">2.0</span><span class="op">)</span>     <span class="co"># Item 3</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">compute_pcm_probs</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">theta_range</span>, <span class="va">deltas</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">K</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">deltas</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span>  <span class="va">log_numer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">theta_range</span><span class="op">)</span>, <span class="va">K</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="va">K</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">log_numer</span><span class="op">[</span>, <span class="va">k</span><span class="op">+</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">log_numer</span><span class="op">[</span>, <span class="va">k</span><span class="op">]</span> <span class="op">+</span> <span class="op">(</span><span class="va">theta_range</span> <span class="op">-</span> <span class="va">deltas</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">numer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">log_numer</span><span class="op">)</span></span>
+<span>  <span class="va">denom</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">numer</span><span class="op">)</span></span>
+<span>  <span class="va">numer</span> <span class="op">/</span> <span class="va">denom</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># Plot RSM item 2 (b=0) and PCM item 2</span></span>
+<span><span class="va">rsm_probs</span> <span class="op">&lt;-</span> <span class="fu">compute_pcm_probs</span><span class="op">(</span><span class="va">theta_range</span>, <span class="va">b_rsm</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="va">tau_shared</span><span class="op">)</span></span>
+<span><span class="va">pcm_probs</span> <span class="op">&lt;-</span> <span class="fu">compute_pcm_probs</span><span class="op">(</span><span class="va">theta_range</span>, <span class="va">delta_pcm</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">make_cat_data</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">probs</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">as_tibble</span><span class="op">(</span><span class="va">probs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">set_names</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Cat"</span>, <span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">probs</span><span class="op">)</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">mutate</span><span class="op">(</span>theta <span class="op">=</span> <span class="va">theta_range</span>, item <span class="op">=</span> <span class="va">label</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">pivot_longer</span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">theta</span>, <span class="va">item</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"category"</span>, values_to <span class="op">=</span> <span class="st">"prob"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">plot_data</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
+<span>  <span class="fu">make_cat_data</span><span class="op">(</span><span class="va">rsm_probs</span>, <span class="st">"RSM Item (shared thresholds)"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">make_cat_data</span><span class="op">(</span><span class="va">pcm_probs</span>, <span class="st">"PCM Item (item-specific thresholds)"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">plot_data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">theta</span>, y <span class="op">=</span> <span class="va">prob</span>, color <span class="op">=</span> <span class="va">category</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_color_brewer</span><span class="op">(</span>palette <span class="op">=</span> <span class="st">"RdYlBu"</span>, direction <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">item</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="st">"Rating Scale Model vs Partial Credit Model"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="st">"Both have 5 categories. RSM constrains thresholds to be identical across items."</span>,</span>
+<span>    x <span class="op">=</span> <span class="st">"θ"</span>, y <span class="op">=</span> <span class="st">"P(X = k)"</span>, color <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_irt</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-pcm-vs-rsm" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-pcm-vs-rsm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ch06-politomus_files/figure-html/fig-pcm-vs-rsm-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pcm-vs-rsm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: RSM vs PCM: identical category response functions for RSM items (top row), item-specific threshold patterns for PCM (bottom row). The PCM is more flexible; the RSM is more parsimonious.
+</figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section id="sec-gpcm" class="level2" data-number="6.4"><h2 data-number="6.4" class="anchored" data-anchor-id="sec-gpcm">
+<span class="header-section-number">6.4</span> Generalized Partial Credit Model (GPCM) — Muraki</h2>
+<p>Paper Eiji Muraki tahun 1992 memperluas PCM dengan menambahkan diskriminasi soal — langkah yang sama yang dilakukan Lord dalam beralih dari 1PL ke 2PL. The GPCM allows both item-specific step thresholds and item-specific discrimination:</p>
+<p><span class="math display">\[P(X_{ij} = k) \propto \exp\left[a_j \sum_{h=0}^{k} (\theta_i - \delta_{jh})\right]\]</span></p>
+<p><strong>Plain:</strong> Same as PCM, but the ability-threshold gap is amplified by the item’s own discrimination parameter <span class="math inline">\(a_j\)</span>. Items that are better at separating levels of performance get more weight.</p>
+<p>The GPCM is to the PCM as the 2PL is to the 1PL: more flexible, requires more data, loses specific objectivity.</p>
+</section><section id="sec-politomus-tanpa-tebakan" class="level2" data-number="6.5"><h2 data-number="6.5" class="anchored" data-anchor-id="sec-politomus-tanpa-tebakan">
+<span class="header-section-number">6.5</span> Tidak Ada Lantai Tebakan dalam Model Politomus</h2>
+<p>Pertanyaan alami: apakah model politomus memiliki analog 3PL — parameter tebakan?</p>
+<p>Jawaban singkatnya tidak, dan alasannya substantif. Parameter tebakan dalam 3PL ada karena pada soal pilihan ganda biner, seseorang dengan pengetahuan hampir nol bisa secara acak memilih opsi yang benar. Lantainya probabilistik: <span class="math inline">\(1/K\)</span> opsi dipilih secara acak.</p>
+<p>Pada skala penilaian berurutan, tidak ada mekanisme yang serupa. Seseorang yang tidak tahu apa-apa tentang perilaku kepemimpinan mereka sendiri tidak bisa “menebak secara acak” untuk mencapai kategori tertinggi. They might give a random or dishonest response — but that’s a measurement validity issue, not a probabilistic guessing mechanism.</p>
+<p>Ancaman terhadap kualitas data dalam asesmen kepribadian dan kompetensi politomus berbeda: faking good (menggelembungkan respons), acquiescence (setuju terlepas dari konten), dan respons sembrono (endorsement acak). Ini ditangani melalui:</p>
+<ul>
+<li>Statistik person-fit (Lz*, infit, outfit)</li>
+<li>Analisis pola respons</li>
+<li>Desain tes (format forced-choice, skala validitas)</li>
+</ul>
+<p>Mereka dideteksi, bukan dimodelkan ke dalam fungsi respons dengan parameter tambahan.</p>
+</section><section id="sec-pilihan-politomus" class="level2" data-number="6.6"><h2 data-number="6.6" class="anchored" data-anchor-id="sec-pilihan-politomus">
+<span class="header-section-number">6.6</span> Model Politomus Mana dan Kapan?</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tibble</span><span class="op">(</span></span>
+<span>  Model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RSM"</span>, <span class="st">"PCM"</span>, <span class="st">"GPCM"</span>, <span class="st">"GRM"</span><span class="op">)</span>,</span>
+<span>  `Discrimination` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Fixed (equal)"</span>, <span class="st">"Fixed (equal)"</span>, </span>
+<span>                        <span class="st">"Varies by item"</span>, <span class="st">"Varies by item"</span><span class="op">)</span>,</span>
+<span>  `Category thresholds` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Shared across items"</span>, <span class="st">"Item-specific"</span>,</span>
+<span>                              <span class="st">"Item-specific"</span>, <span class="st">"Cumulative boundaries"</span><span class="op">)</span>,</span>
+<span>  `Rasch family?` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Yes"</span>, <span class="st">"Yes"</span>, <span class="st">"No"</span>, <span class="st">"No"</span><span class="op">)</span>,</span>
+<span>  `Best for` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"Uniform Likert scales\n(all items same scale)"</span>,</span>
+<span>    <span class="st">"Rubrics, partial mastery\n(items differ in category meaning)"</span>,</span>
+<span>    <span class="st">"Performance rubrics with\nvarying item quality"</span>,</span>
+<span>    <span class="st">"Personality/attitude scales\nwhere items differ in precision"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  `R function` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"eRm::RSM()"</span>, <span class="st">"eRm::PCM()"</span>, <span class="st">"mirt(..., 'gpcm')"</span>,</span>
+<span>                    <span class="st">"mirt(..., 'graded')"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-polytomous-choice" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-polytomous-choice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.1: Decision guide for polytomous IRT model selection. In practice, the GRM and PCM cover the vast majority of talent science applications.
+</figcaption><div aria-describedby="tbl-polytomous-choice-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 11%">
+<col style="width: 16%">
+<col style="width: 10%">
+<col style="width: 43%">
+<col style="width: 14%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Discrimination</th>
+<th style="text-align: left;">Category thresholds</th>
+<th style="text-align: left;">Rasch family?</th>
+<th style="text-align: left;">Best for</th>
+<th style="text-align: left;">R function</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">RSM</td>
+<td style="text-align: left;">Fixed (equal)</td>
+<td style="text-align: left;">Shared across items</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">Uniform Likert scales</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(all items same scale)</td>
+<td style="text-align: left;">eRm::RSM()</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PCM</td>
+<td style="text-align: left;">Fixed (equal)</td>
+<td style="text-align: left;">Item-specific</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">Rubrics, partial mastery</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(items differ in category meaning)</td>
+<td style="text-align: left;">eRm::PCM()</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GPCM</td>
+<td style="text-align: left;">Varies by item</td>
+<td style="text-align: left;">Item-specific</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Performance rubrics with</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">varying item quality</td>
+<td style="text-align: left;">mirt(…, ‘gpcm’)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GRM</td>
+<td style="text-align: left;">Varies by item</td>
+<td style="text-align: left;">Cumulative boundaries</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Personality/attitude scales</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">where items differ in precision</td>
+<td style="text-align: left;">mirt(…, ‘graded’)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section><section id="sec-politomus-r" class="level2" data-number="6.7"><h2 data-number="6.7" class="anchored" data-anchor-id="sec-politomus-r">
+<span class="header-section-number">6.7</span> Memasang Model Politomus di R</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/">mirt</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Using the Science dataset (polytomous items scored 1-4)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html">data</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Comfort Work Future Benefit
+1       4    4      3       2
+2       3    3      3       3
+3       3    2      2       3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Fit a GRM</span></span>
+<span><span class="va">model_grm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"graded"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Fit a GPCM</span></span>
+<span><span class="va">model_gpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"gpcm"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Compare model fit</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html">anova</a></span><span class="op">(</span><span class="va">model_grm</span>, <span class="va">model_gpcm</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            AIC SABIC   HQ  BIC logLik     X2 df   p
+model_grm  3250  3263 3275 3313  -1609              
+model_gpcm 3257  3270 3283 3321  -1613 -7.627  0 NaN</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Plot category curves for first item</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">model_grm</span>, type <span class="op">=</span> <span class="st">"trace"</span>, which.items <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"GRM: Item 1 (Science dataset)"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-grm-science" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-grm-science-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ch06-politomus_files/figure-html/fig-grm-science-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grm-science-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.3: Category probability curves for one item from the Science dataset under the GRM. The item has 4 ordered categories.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">eRm</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># PCM using eRm (Rasch family, CML estimation)</span></span>
+<span><span class="co"># Requires polytomous data scored 0, 1, 2, ...</span></span>
+<span><span class="va">model_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/eRm/man/PCM.html">PCM</a></span><span class="op">(</span><span class="va">Science</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>  <span class="co"># eRm expects 0-based scoring</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">model_pcm</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Person estimates</span></span>
+<span><span class="va">person_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/eRm/man/person.parameter.html">person.parameter</a></span><span class="op">(</span><span class="va">model_pcm</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">person_params</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section><section id="sec-ringkasan-bab6" class="level2" data-number="6.8"><h2 data-number="6.8" class="anchored" data-anchor-id="sec-ringkasan-bab6">
+<span class="header-section-number">6.8</span> Ringkasan</h2>
+<p>Polytomous IRT models extend the binary IRT framework to ordered response categories. The four key models divide along two dimensions: whether discrimination is fixed (Rasch family: RSM, PCM) or varies by item (2PL family: GPCM, GRM), and whether category thresholds are shared across items (RSM) or item-specific (PCM, GPCM, GRM).</p>
+<p>Untuk pekerjaan talent science:</p>
+<p><strong>GRM</strong> (Samejima) adalah pilihan default untuk skala kepribadian dan sikap tipe Likert di mana soal-soal masuk akal berbeda dalam diskriminasi.</p>
+<p><strong>PCM</strong> (Masters/Fischer) tepat ketika soal-soal mewakili penguasaan parsial nyata dari sub-kemampuan kompetensi yang berbeda, dan kamu ingin mempertahankan objektivitas spesifik Rasch.</p>
+<p><strong>RSM</strong> (Andrich) tepat ketika skala penilaian seragam digunakan di semua soal dan struktur kategori dapat secara masuk akal diasumsikan identik.</p>
+<p>No polytomous model has a guessing parameter. Careless responding and faking are measurement validity threats addressed through design and fit analysis, not through adding parameters.</p>
+</section><section id="latihan" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="latihan">Latihan</h2>
+<ol type="1">
+<li><p>Fit both a GRM and a PCM to the <code>Science</code> dataset. Compare the item discrimination estimates from the GRM. Which item has the lowest discrimination? What does this suggest about its measurement quality?</p></li>
+<li><p>Under the RSM, all items share the same threshold structure. What would it mean substantively if an item’s thresholds differed substantially from the shared thresholds? How would you diagnose this?</p></li>
+<li><p>Using the GRM output from <a href="https://philchalmers.github.io/mirt/">mirt</a>, extract person ability estimates and compute the correlation with raw sum scores. Is the correlation what you would expect?</p></li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Person scores from GRM</span></span>
+<span><span class="va">scores_grm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html">fscores</a></span><span class="op">(</span><span class="va">model_grm</span>, method <span class="op">=</span> <span class="st">"EAP"</span><span class="op">)</span></span>
+<span><span class="va">raw_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">scores_grm</span>, <span class="va">raw_scores</span><span class="op">)</span></span>
+<span><span class="co"># What pattern do you see? Is it monotone? Linear?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./ch05-estimasi.html" class="pagination-link" aria-label="Bekerja Mundur: Bagaimana Parameter Ditemukan">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Bekerja Mundur: Bagaimana Parameter Ditemukan</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch07-praktik-r.html" class="pagination-link" aria-label="Menyatukan Semuanya: Analisis IRT Lengkap di R">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Menyatukan Semuanya: Analisis IRT Lengkap di R</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+</body></html>

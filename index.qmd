@@ -1,0 +1,41 @@
+# Kata Pengantar {.unnumbered}
+
+Ada ketegangan yang aneh di jantung pengukuran psikologis. Kita mencurahkan begitu banyak energi untuk merancang tes, memvalidasi konstruk, dan menghitung skor — lalu jarang berhenti untuk bertanya: apa sebenarnya arti skor-skor itu?
+
+Skor 82 pada tes kemampuan kognitif. Skor 4,2 dari 5 pada penilaian kompetensi kepemimpinan. Apakah angka-angka ini nyata? Apakah maknanya sama di berbagai versi tes yang berbeda? Apakah orang yang sama akan mendapat skor berbeda jika kita memberi mereka soal yang lebih sulit?
+
+Classical Test Theory — kerangka yang paling banyak diajarkan dan digunakan — punya jawaban yang kurang memuaskan untuk pertanyaan-pertanyaan ini. Ia menghitung angkanya dan melanjutkan. Ia tidak pernah dirancang untuk menjawab apakah skor benar-benar sebanding antar individu, soal, atau waktu pengukuran yang berbeda.
+
+Buku ini tentang kerangka yang mengambil pertanyaan-pertanyaan tersebut dengan serius: **Item Response Theory (IRT)**, dan khususnya model yang berada di pusat filosofinya — **Model Rasch**.
+
+## Untuk Siapa Buku Ini {.unnumbered}
+
+Buku ini ditulis untuk praktisi — orang yang membangun, memvalidasi, dan menggunakan asesmen psikologis di lingkungan terapan. Talent scientist, peneliti HR, psikometris yang bekerja di organisasi. Orang yang sudah memahami reliabilitas dan analisis faktor, tapi ingin menggali lebih dalam tentang apa arti pengukuran sesungguhnya dan bagaimana melakukannya dengan lebih baik.
+
+Matematikanya ada di sini, dan diperlakukan dengan serius. Tapi setiap persamaan dibaca dua kali: sekali secara formal, dan sekali sebagai pernyataan biasa tentang dunia. Karena persamaan hanya berguna jika kamu tahu apa yang sedang dikatakannya.
+
+Kode R sepanjang buku ini praktis dan dapat direproduksi. Setiap contoh bisa dijalankan di komputer kamu sendiri. Paket utama yang digunakan adalah `mirt` (Phil Chalmers, 2012), `eRm` (Mair dkk.), dan `TAM` (Robitzsch, Kiefer, Wu).
+
+## Yang Tidak Dicakup Buku Ini {.unnumbered}
+
+Ini bukan buku teks IRT yang komprehensif. Untuk itu, *Item Response Theory* karya Christine DeMars adalah titik awal yang aksesibel, dan *Item Response Theory: Parameter Estimation Techniques* karya Frank Baker & Seock-Ho Kim menggali lebih dalam sisi matematisnya.
+
+Buku ini juga tidak mencakup setiap model IRT yang ada. Ia mendalami model yang paling relevan untuk asesmen psikologis terapan: model Rasch, 2PL, dan perluasan politomusnya (GRM, PCM, RSM). Tujuannya adalah pemahaman, bukan kelengkapan.
+
+## Cara Membaca Buku Ini {.unnumbered}
+
+Buku ini disusun sebagai cerita dengan masalah di setiap tahapnya. Setiap bab dimulai dengan seorang ilmuwan atau praktisi yang menghadapi kesulitan nyata, dan model atau metode yang menyusul adalah solusi yang mereka kembangkan. Ini bukan sekadar perangkat pedagogis — ini adalah bagaimana ide-ide tersebut benar-benar berkembang. Georg Rasch benar-benar duduk bersama dataset yang mengganggunya. Frederic Lord benar-benar melihat data tes nyata dan menyadari model Rasch tidak cocok. Memahami *mengapa* mereka membangun apa yang mereka bangun membuat model-model ini lebih mudah diingat dan lebih mudah digunakan dengan benar.
+
+Bab 1 hingga 3 menceritakan sejarah dan membangun pemahaman konseptual. Bab 4 mendalami parameter itu sendiri — apa maknanya, cara membacanya, apa yang terjadi jika diabaikan. Bab 5 membahas estimasi: matematika di balik bagaimana parameter ditemukan dari data. Bab 6 dan 7 mencakup model politomus dan implementasi R secara praktis.
+
+## Konvensi Penulisan {.unnumbered}
+
+Kode muncul dalam `monospace`. Nama paket R ditulis sebagai `{mirt}`. Nama parameter menggunakan notasi standar: $\theta$ untuk kemampuan person, $b$ untuk kesulitan soal, $a$ untuk diskriminasi, $c$ untuk pseudo-menebak.
+
+Setiap kali persamaan diperkenalkan, ia diikuti dua pembacaan berlabel **Formal** dan **Biasa**. Pembacaan formal menerjemahkan notasi simbol per simbol. Pembacaan biasa menyatakan apa yang diklaim persamaan tersebut tentang dunia.
+
+## Ucapan Terima Kasih {.unnumbered}
+
+Ide-ide dalam buku ini milik para ilmuwan yang mengembangkannya selama beberapa dekade: Georg Rasch, Frederic Lord, Darrell Bock, Eiji Muraki, David Andrich, Fumiko Samejima, dan banyak lainnya. Buku ini hanya menceritakan kisah mereka.
+
+Implementasi R yang membuat ide-ide ini menjadi praktis milik Phil Chalmers (`{mirt}`), Patrick Mair dan rekan-rekan (`{eRm}`), Alexander Robitzsch dan Margaret Wu (`{TAM}`), serta komunitas R psikometri yang lebih luas.

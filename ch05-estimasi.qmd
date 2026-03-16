@@ -1,0 +1,339 @@
+# Bekerja Mundur: Bagaimana Parameter Ditemukan {#sec-estimasi}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Semua yang ada di bab-bab sebelumnya mengasumsikan kita sudah mengetahui parameternya. Dalam praktik, kita tidak pernah demikian. Kita memiliki matriks respons — 0 dan 1 dari orang nyata pada soal nyata — dan kita perlu bekerja mundur untuk menemukan $\theta$, $a$, dan $b$ yang menghasilkan pola-pola tersebut.
+
+Inilah masalah estimasi. Dan ternyata jauh lebih sulit dari yang terlihat.
+
+Pikirkan begini: kamu adalah seorang detektif. Sebuah kejahatan terjadi — pola respons dihasilkan oleh kombinasi tertentu dari kemampuan person dan parameter soal. Kamu tidak ada di sana. Yang kamu punya hanyalah bukti: matriks respons. Kamu perlu merekonstruksi apa yang menghasilkannya.
+
+Tiga pendekatan berbeda telah dikembangkan untuk memecahkan masalah ini. Masing-masing membuat taruhan berbeda tentang cara menangani kesulitan fundamental.
+
+## Kesulitan Fundamental: Masalah Parameter Insidental {#sec-parameter-insidental}
+
+Inilah tantangan intinya.
+
+Kamu memiliki $N$ person dan $J$ soal. Untuk mendeskripsikan dataset sepenuhnya di bawah 2PL, kamu membutuhkan $N$ parameter kemampuan dan $2J$ parameter soal (satu $a$ dan satu $b$ per soal). Untuk 500 orang dan 40 soal: 580 parameter dari data yang sama.
+
+Itu sudah tidak nyaman. Tapi masalah yang lebih dalam bersifat struktural. Parameter person dan parameter soal **saling terkait** — kamu tidak bisa mengestimasi parameter soal secara akurat tanpa mengetahui kemampuan orang, dan kamu tidak bisa mengestimasi kemampuan orang tanpa mengetahui parameter soal.
+
+Setiap kali kamu menambahkan person baru ke dataset, kamu menambahkan unknown baru (kemampuan mereka). Informasi tumbuh dengan $N$, tapi begitu juga jumlah parameter. Kamu tidak pernah mencapai rasio "data per parameter" yang nyaman.
+
+Ahli statistik menyebut kemampuan person sebagai **parameter insidental** — mereka terakumulasi dengan ukuran sampel dan mencemari estimasi **parameter struktural** (parameter soal) yang benar-benar kamu pedulikan.
+
+Tiga metode estimasi — JML, MML, dan CML — adalah tiga strategi untuk mengelola kontaminasi ini.
+
+## JML: Pendekatan Naif yang Gagal {#sec-jml}
+
+Joint Maximum Likelihood (JML) berkata: abaikan masalah kontaminasi. Perlakukan semuanya — kemampuan person dan parameter soal — sebagai kuantitas yang tidak diketahui yang akan diestimasi secara bersamaan. Maksimalkan likelihood atas semuanya sekaligus.
+
+The joint likelihood is:
+
+$$\mathcal{L}(\boldsymbol{\theta}, \boldsymbol{b}) = \prod_{i=1}^{N} \prod_{j=1}^{J} P(X_{ij} \mid \theta_i, b_j)^{X_{ij}} \cdot [1 - P(X_{ij} \mid \theta_i, b_j)]^{1-X_{ij}}$$
+
+**Formal:** The probability of the entire response matrix is the product of individual item response probabilities across all $N$ persons and all $J$ items, with each probability raised to $X_{ij}$ (1 if correct, 0 if wrong) and its complement raised to $1-X_{ij}$.
+
+**Plain:** Multiply together the probability of every single cell in your response matrix. Find the parameter values that make this product as large as possible.
+
+This is solved iteratively: estimate all $\theta_i$ given current item parameters, then re-estimate all item parameters given current $\theta_i$, and alternate until convergence.
+
+### Mengapa JML Gagal
+
+JML secara statistik tidak konsisten untuk IRT. Inkonsistensi berarti: seiring $N$ tumbuh, estimasi *tidak* konvergen ke nilai sejati.
+
+Alasannya adalah masalah parameter insidental. Setiap person baru menambahkan $\theta_i$ baru yang harus diestimasi dari pola respons person tersebut yang terbatas. Kebisingan dalam setiap estimasi $\theta_i$ merembes ke dalam estimasi parameter soal. Karena jumlah estimasi berisik tumbuh dengan $N$, kebisingan tidak pernah saling meniadakan.
+
+For the Rasch model, the bias in item difficulty estimates from JML is approximately:
+
+$$\hat{b}_j^{JML} \approx \frac{J}{J-1} \cdot b_j^{true}$$
+
+With 10 items, this inflates every difficulty estimate by 10%. With 5 items, it's 20%. Systematic bias that larger samples don't fix.
+
+JML also produces undefined estimates for extreme scores: a person who gets every item right, or every item wrong, has an infinite (or negative infinite) MLE for their ability. The method breaks at the boundaries of the data.
+
+Despite these problems, JML has historical importance — it was the first widely used approach — and some software still offers it for quick exploratory analyses where precision matters less.
+
+## CML: Pelarian Matematis Rasch {#sec-cml}
+
+Conditional Maximum Likelihood (CML) adalah solusi paling elegan, dan hanya bekerja karena sifat unik dari model Rasch.
+
+Wawasan kunci, yang pertama kali kita temui di @sec-statistik-cukup: di bawah model Rasch, skor total mentah $r_i = \sum_j X_{ij}$ adalah **statistik cukup** untuk kemampuan person. Mengetahui bahwa seseorang menjawab benar 14 dari 20 soal memberi tahu kamu segalanya tentang kemampuannya — pola spesifik soal mana yang dijawab benar tidak menambah informasi tambahan.
+
+Jika skor total mengandung semua yang perlu diketahui tentang person, maka parameter person bisa secara matematis dikondisikan keluar. Kamu bisa menulis likelihood yang hanya bergantung pada data dan parameter soal, tanpa menyebut kemampuan person di mana pun.
+
+The conditional likelihood for a single person's response pattern, given their total score $r_i$, is:
+
+$$P(\mathbf{X}_i \mid r_i, \mathbf{b}) = \frac{\prod_{j: X_{ij}=1} e^{-b_j}}{\gamma_{r_i}(\mathbf{b})}$$
+
+**Formal:** The probability of observing person $i$'s specific response pattern, given their total score $r_i$ and item parameters $\mathbf{b}$, is their observed item difficulty sum divided by $\gamma_{r_i}$ — the elementary symmetric function of item parameters summed over all $\binom{J}{r_i}$ possible response patterns with total score $r_i$.
+
+**Plain:** Given that Ahmad got exactly 14 items correct, what is the probability he got *these specific 14* right rather than any other combination of 14? This probability depends only on item difficulties — Ahmad's ability has cancelled out completely.
+
+The full CML objective function is:
+
+$$\mathcal{L}_{CML}(\mathbf{b}) = \prod_{i=1}^{N} \frac{\prod_{j: X_{ij}=1} e^{-b_j}}{\gamma_{r_i}(\mathbf{b})}$$
+
+This is maximized over $\mathbf{b}$ alone. Person parameters are nowhere to be seen.
+
+### Mengapa CML Itu Indah
+
+Parameter person tidak diestimasi — mereka dieliminasi dengan pengkondisian. Ini berarti:
+
+**Tidak ada masalah parameter insidental.** Jumlah parameter yang diestimasi adalah $J$ (kesulitan soal), yang tetap terlepas dari berapa banyak person yang kamu tambahkan. More persons means more information about the same $J$ parameters. As $N \to \infty$, CML estimates converge to the true values.
+
+**Tidak ada asumsi tentang distribusi kemampuan.** JML dan MML (yang akan dibahas berikutnya) keduanya memerlukan atau secara implisit mengasumsikan sesuatu tentang bagaimana kemampuan didistribusikan dalam populasi. CML tidak memerlukan apa-apa. The item difficulties come out the same whether you calibrated on genius students or struggling workers.
+
+**Standard error itu jujur.** Karena tidak ada asumsi populasi, standard error CML tidak membawa ketidakpastian tambahan dari misspecification distribusional.
+
+This is the estimation method implemented in `{eRm}`. It is, in the opinion of many Rasch measurement theorists, the technically correct way to calibrate a Rasch model.
+
+### Mengapa CML Memiliki Batasan
+
+CML only works for the Rasch model family (1PL, PCM, RSM). The reason: the sufficient statistic property — total score capturing all person ability information — is unique to models with equal discrimination. The moment you free $a_j$ to vary by item (2PL), the total score is no longer sufficient. The *pattern* of which items were answered correctly matters, and person parameters can no longer be conditioned away.
+
+For any model beyond the Rasch family, you need a different strategy.
+
+## MML: Kompromi Praktis yang Menang {#sec-mml}
+
+Marginal Maximum Likelihood (MML) memecahkan masalah parameter insidental melalui langkah filosofis yang berbeda: alih-alih mengestimasi atau mengeliminasi kemampuan person, ia **mengintegrasikan mereka keluar** atas distribusi populasi yang diasumsikan.
+
+Asumsi kunci: kemampuan person bukan kuantitas tetap yang tidak diketahui, melainkan pengambilan acak dari distribusi populasi $f(\theta)$ — biasanya diasumsikan normal, $\theta \sim N(0, 1)$ (setelah mengidentifikasi skala).
+
+The marginal likelihood of a single person's response vector, after integrating over all possible ability values:
+
+$$P(\mathbf{X}_i \mid \mathbf{a}, \mathbf{b}) = \int_{-\infty}^{\infty} \left[\prod_{j=1}^{J} P(X_{ij} \mid \theta, a_j, b_j)\right] f(\theta) \, d\theta$$
+
+**Formal:** The probability of person $i$'s response vector is the integral of the product of item response probabilities across all items, weighted by the population density $f(\theta)$, over the entire real line.
+
+**Plain:** We don't know Ahmad's ability. But we know it was probably drawn from some distribution. So we compute the probability of his responses at every possible ability level, weight each by how likely that ability level is, and average them. This average is the marginal likelihood of his response pattern.
+
+The full MML objective is the product of these marginal likelihoods across all persons:
+
+$$\mathcal{L}_{MML}(\mathbf{a}, \mathbf{b}) = \prod_{i=1}^{N} \int_{-\infty}^{\infty} \left[\prod_{j=1}^{J} P(X_{ij} \mid \theta, a_j, b_j)\right] f(\theta) \, d\theta$$
+
+Kemampuan person telah dimarginalisasi — bukan dengan pembatalan matematis (seperti dalam CML) tetapi dengan rata-rata atas semua nilai yang masuk akal.
+
+### Algoritma EM: Memecahkan Integral yang Tak Terpecahkan
+
+Integral dalam likelihood MML tidak memiliki solusi bentuk tertutup. Ia harus diaproksimasi secara numerik, biasanya menggunakan **kuadratur Gauss-Hermite** — mengevaluasi integral pada sekumpulan titik kemampuan diskrit (node kuadratur) dengan bobot terkait.
+
+Di sinilah **algoritma EM** masuk. Dikembangkan oleh Dempster, Laird, dan Rubin dalam paper landmark mereka tahun 1977, EM adalah metode umum untuk estimasi maximum likelihood dengan data yang hilang. Dalam MML untuk IRT, "data yang hilang" adalah kemampuan person.
+
+**E-step (Ekspektasi):** Diberikan parameter soal saat ini, hitung distribusi *yang diharapkan* dari person di seluruh node kuadratur. Specifically, for each person and each node, compute the posterior probability that this person's ability is near that node. This distributes the persons probabilistically over the ability axis.
+
+**M-step (Maksimalisasi):** Diberikan distribusi probabilitas posterior tersebut (memperlakukannya sebagai estimasi kemampuan person yang "lunak"), temukan parameter soal yang memaksimalkan likelihood. With the ability distribution treated as known, this becomes a straightforward weighted regression problem.
+
+Bergantian antara E-step dan M-step. Setiap iterasi dijamin tidak menurunkan likelihood. Ulangi hingga konvergen.
+
+```{r}
+#| label: fig-em-illustration
+#| fig-cap: "EM algorithm conceptually: each E-step distributes persons across the ability axis (left), each M-step finds the item parameters that best explain those distributions (right). The process converges to the MML solution."
+#| warning: false
+#| echo: false
+
+set.seed(42)
+theta_nodes <- seq(-3, 3, by = 0.5)
+
+# Illustrate E-step: posterior weights for one person
+person_response <- c(1, 0, 1, 1, 0, 0, 1, 0, 1, 1)  # 6/10 correct
+b_current <- seq(-2, 2, length.out = 10)
+
+log_lik <- sapply(theta_nodes, function(th) {
+  sum(dbinom(person_response, 1, exp(th - b_current) / (1 + exp(th - b_current)), log = TRUE))
+})
+
+posterior_weights <- exp(log_lik - max(log_lik))
+posterior_weights <- posterior_weights / sum(posterior_weights)
+
+p_estep <- tibble(theta = theta_nodes, weight = posterior_weights) |>
+  ggplot(aes(x = theta, y = weight)) +
+  geom_col(fill = "#4472C4", alpha = 0.8, width = 0.4) +
+  geom_line(color = "#4472C4", linewidth = 1) +
+  labs(title = "E-step: Posterior ability distribution",
+       subtitle = "Person with 6/10 correct\nProb. concentrated around θ ≈ 0.3",
+       x = "θ (quadrature nodes)", y = "Posterior weight") +
+  theme_irt()
+
+# Illustrate convergence across iterations (simplified)
+iter_data <- tibble(
+  iteration = 1:20,
+  b1_estimate = -1.5 + 1.5 * (1 - exp(-0.3 * 1:20)) + rnorm(20, 0, 0.05),
+  b5_estimate = 0 + 0.3 * exp(-0.3 * 1:20) * sin(1:20) + rnorm(20, 0, 0.05)
+)
+
+p_mstep <- ggplot(iter_data, aes(x = iteration)) +
+  geom_line(aes(y = b1_estimate, color = "Item 1 (b = -1.5)"), linewidth = 1) +
+  geom_line(aes(y = b5_estimate, color = "Item 5 (b = 0)"), linewidth = 1) +
+  geom_hline(yintercept = -1.5, linetype = "dashed", color = "#4472C4", alpha = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#E15759", alpha = 0.5) +
+  scale_color_manual(values = c("#4472C4", "#E15759")) +
+  labs(title = "M-step convergence across EM iterations",
+       subtitle = "Estimates converge to true values (dashed lines)",
+       x = "EM Iteration", y = "b estimate", color = NULL) +
+  theme_irt() +
+  theme(legend.position = "bottom")
+
+gridExtra::grid.arrange(p_estep, p_mstep, ncol = 2)
+```
+
+### Setelah MML: Estimasi Person
+
+MML memberi kamu parameter soal. Kemampuan person diestimasi secara terpisah dalam tahap kedua, setelah parameter soal ditetapkan.
+
+Three common approaches for person scoring:
+
+**MLE (Maximum Likelihood Estimation):** Temukan $\hat{\theta}_i$ yang memaksimalkan likelihood pola respons spesifik person $i$ dengan parameter soal tetap. Bersih secara teoritis, tapi tidak terdefinisi untuk pola respons sempurna (semua benar) atau nol (semua salah).
+
+**EAP (Expected A Posteriori):** Bayesian. Kalikan likelihood dengan distribusi prior atas $\theta$ (biasanya normal standar), lalu hitung rata-rata posterior yang dihasilkan. Selalu terhingga, sedikit menarik estimasi ke arah rata-rata populasi. Default di `{mirt}`.
+
+**MAP (Maximum A Posteriori):** Ambil *modus* posterior daripada rata-rata. Perilaku shrinkage sedikit berbeda dari EAP; berguna ketika kamu ingin estimasi titik yang memaksimalkan posterior daripada ekspektasi posterior.
+
+```{r}
+#| eval: false
+
+library(mirt)
+
+data(LSAT6)
+model <- mirt(LSAT6, 1, itemtype = "Rasch")
+
+# EAP scores (default)
+scores_eap <- fscores(model, method = "EAP")
+
+# MAP scores
+scores_map <- fscores(model, method = "MAP")
+
+# MLE scores (may have Inf for perfect/null patterns)
+scores_mle <- fscores(model, method = "ML")
+
+cor(cbind(scores_eap, scores_map, scores_mle), use = "complete.obs")
+```
+
+## Membandingkan Tiga Metode {#sec-perbandingan-estimasi}
+
+```{r}
+#| label: tbl-estimation-comparison
+#| tbl-cap: "JML, CML, and MML: what each does with person parameters, and what that costs and buys."
+
+tibble(
+  Method = c("JML", "CML", "MML"),
+  `How it handles person params` = c(
+    "Estimates them freely alongside item params",
+    "Conditions them out mathematically",
+    "Integrates them out over assumed distribution"
+  ),
+  `Item estimate bias` = c(
+    "Yes — inconsistent as N grows",
+    "No — consistent and unbiased",
+    "No — consistent with large N"
+  ),
+  `Population assumption needed` = c("No", "No", "Yes (usually normal)"),
+  `Works for 2PL, GRM, etc.` = c("Yes", "No — Rasch only", "Yes"),
+  `R package` = c("ltm (legacy)", "eRm", "mirt, TAM")
+) |>
+  knitr::kable()
+```
+
+Pertukaran fundamental adalah antara **kemurnian teoritis** (CML, tapi hanya Rasch) dan **fleksibilitas praktis** (MML, bekerja untuk apa saja tapi memerlukan asumsi distribusional).
+
+Untuk pekerjaan model Rasch dalam konteks talent science — asesmen kompetensi, skala kepribadian, bank soal — CML melalui `{eRm}` adalah pendekatan yang secara teoritis lebih disukai. Untuk 2PL, GRM, atau model politomus manapun di luar keluarga Rasch, MML melalui `{mirt}` atau `{TAM}` adalah standarnya.
+
+## Demonstrasi: Fitting dengan CML dan MML {#sec-demo-estimasi}
+
+```{r}
+#| label: estimation-demo
+#| warning: false
+#| message: false
+
+library(mirt)
+library(eRm)
+
+# Simulate a clean Rasch dataset
+set.seed(42)
+n_persons <- 500
+n_items <- 15
+true_b <- seq(-2.5, 2.5, length.out = n_items)
+true_theta <- rnorm(n_persons)
+
+# Generate responses
+sim_responses <- matrix(NA, n_persons, n_items)
+for (j in 1:n_items) {
+  p <- exp(true_theta - true_b[j]) / (1 + exp(true_theta - true_b[j]))
+  sim_responses[, j] <- rbinom(n_persons, 1, p)
+}
+colnames(sim_responses) <- paste0("item", 1:n_items)
+sim_df <- as.data.frame(sim_responses)
+
+# --- CML via eRm ---
+rasch_cml <- RM(sim_df)
+b_cml <- -rasch_cml$betapar  # eRm stores as easiness, negate for difficulty
+
+# --- MML via mirt ---
+rasch_mml <- mirt(sim_df, 1, itemtype = "Rasch", verbose = FALSE)
+b_mml <- coef(rasch_mml, simplify = TRUE)$items[, "d"] * -1
+
+# Compare to true values
+recovery <- tibble(
+  item = 1:n_items,
+  true_b = true_b,
+  b_cml = b_cml,
+  b_mml = b_mml
+)
+
+cat("CML recovery (r with true b):", round(cor(recovery$true_b, recovery$b_cml), 3), "\n")
+cat("MML recovery (r with true b):", round(cor(recovery$true_b, recovery$b_mml), 3), "\n")
+```
+
+```{r}
+#| label: fig-parameter-recovery
+#| fig-cap: "CML and MML item difficulty estimates vs. true values. Both methods recover the true parameters well under clean Rasch conditions."
+#| warning: false
+
+recovery |>
+  pivot_longer(c(b_cml, b_mml), names_to = "method", values_to = "estimate") |>
+  mutate(method = if_else(method == "b_cml", "CML (eRm)", "MML (mirt)")) |>
+  ggplot(aes(x = true_b, y = estimate, color = method)) +
+  geom_point(size = 2.5, alpha = 0.8) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
+  scale_color_manual(values = c("#4472C4", "#E15759")) +
+  facet_wrap(~method) +
+  labs(
+    title = "Parameter recovery: CML vs MML",
+    subtitle = "Dashed line = perfect recovery. Both methods perform well under Rasch conditions.",
+    x = "True difficulty (b)", y = "Estimated difficulty",
+    color = NULL
+  ) +
+  theme_irt() +
+  theme(legend.position = "none")
+```
+
+## Ringkasan {#sec-ringkasan-bab5}
+
+Estimation is the process of finding the parameters that best explain the observed response data. The central challenge is the incidental parameter problem: person abilities contaminate item estimation.
+
+JML ignores this and breaks. CML solves it elegantly — but only for the Rasch model, by leveraging the sufficient statistic property that makes person parameters mathematically removable. MML solves it pragmatically — integrating out person abilities under an assumed population distribution — and works for any IRT model.
+
+In practice: use CML (`{eRm}`) when fitting strict Rasch models and you want the cleanest theoretical properties. Use MML (`{mirt}`, `{TAM}`) for anything else.
+
+## Latihan {.unnumbered}
+
+1. In the simulation above, change the sample size to $N = 100$. Do CML and MML still recover the true parameters equally well? Which is more affected by small samples?
+
+2. The MML method assumes abilities follow a normal distribution. Modify the simulation so that true abilities come from a bimodal distribution (e.g., a mixture of two normals). Does MML still recover parameters well?
+
+```{r}
+#| eval: false
+
+# Bimodal theta distribution
+true_theta_bimodal <- c(
+  rnorm(n_persons/2, mean = -1.5, sd = 0.5),
+  rnorm(n_persons/2, mean = 1.5, sd = 0.5)
+)
+
+# Re-run the simulation and compare recovery
+```
+
+3. EAP and MAP person scores shrink toward the population mean. Using the demo data, compare EAP scores from `fscores(rasch_mml, method = "EAP")` against MLE scores. For which respondents is the difference largest?

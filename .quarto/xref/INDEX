@@ -1,0 +1,29 @@
+{
+  "index.qmd": {
+    "index.html": "13b66c32"
+  },
+  "ch01-masalah-pengukuran.qmd": {
+    "ch01-masalah-pengukuran.html": "b7b39190"
+  },
+  "ch02-rasch.qmd": {
+    "ch02-rasch.html": "2a79dd1d"
+  },
+  "ch03-model-irt.qmd": {
+    "ch03-model-irt.html": "ce7c0219"
+  },
+  "ch04-parameter.qmd": {
+    "ch04-parameter.html": "c8e1fb18"
+  },
+  "ch05-estimasi.qmd": {
+    "ch05-estimasi.html": "13040bdb"
+  },
+  "ch06-politomus.qmd": {
+    "ch06-politomus.html": "b1df9217"
+  },
+  "ch07-praktik-r.qmd": {
+    "ch07-praktik-r.html": "704dbc8e"
+  },
+  "referensi.qmd": {
+    "referensi.html": "35353dc0"
+  }
+}

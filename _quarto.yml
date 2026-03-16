@@ -1,0 +1,31 @@
+project:
+  type: book
+
+book:
+  title: "Mengukur yang Tak Kasat Mata: Pengantar Praktis IRT dan Model Rasch"
+  author: "Diadaptasi dari percakapan dengan Claude"
+  date: today
+  language: id
+  chapters:
+    - index.qmd
+    - ch01-masalah-pengukuran.qmd
+    - ch02-rasch.qmd
+    - ch03-model-irt.qmd
+    - ch04-parameter.qmd
+    - ch05-estimasi.qmd
+    - ch06-politomus.qmd
+    - ch07-praktik-r.qmd
+    - referensi.qmd
+
+bibliography: references.bib
+
+format:
+  html:
+    theme: cosmo
+    code-link: true
+    toc: true
+    toc-depth: 3
+    toc-title: "Daftar Isi"
+  pdf:
+    documentclass: krantz
+    keep-tex: false
